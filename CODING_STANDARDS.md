@@ -11,14 +11,14 @@ this file holds only what no check can decide.
   armor bonus code duplicated between the `updateItem`/`deleteItem` hooks and `EWActor.equipItem` is the example not
   to extend.
 
-## Behavior before the v14 port
+## Behavior
 
-The code targets v12 APIs and can't run on the pinned Foundry v14 until it is ported, so nothing can be checked at
-runtime.
+The system runs on Foundry v14 (#17), so behavior is checked at runtime: unit tests cover only `tools/`.
 
 - A change to legacy code that is not a deliberate fix must keep behavior identical, including on error paths: a
   removed read that could throw (`a.b[c].rank`) changes behavior even if its value was unused.
-- A deliberate behavior change references its issue, and the issue says it needs checking in Foundry after the port.
+- A deliberate behavior change references its issue, and its PR says how it was checked in Foundry: the `run-foundry`
+  smoke run, or the steps followed when the smoke run doesn't reach it.
 
 ## Templates
 

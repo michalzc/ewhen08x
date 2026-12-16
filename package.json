@@ -16,7 +16,8 @@
     "test": "node --test \"tools/*.test.mjs\"",
     "build": "vite build",
     "dev": "vite build --watch",
-    "clean": "node tools/clean.mjs"
+    "clean": "node tools/clean.mjs",
+    "build:check": "vite build --bypass-lock --emptyOutDir --outDir \"$(mktemp -d)\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

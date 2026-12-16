@@ -1,4 +1,4 @@
-/* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */
+/* eslint-disable eqeqeq -- legacy loose comparisons, #29 */
 /**
  * Handles dialog creation, to get it out of repeated uses in EWActor
  *
