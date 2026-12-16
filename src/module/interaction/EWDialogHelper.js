@@ -1,9 +1,9 @@
+/* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */
 /**
  * Handles dialog creation, to get it out of repeated uses in EWActor
  *
  */
 import { EWRoll } from '../roll/EWRoll.js';
-import { EWActor } from '../actor/EWActor.js';
 
 export class EWDialogHelper {
 
@@ -30,7 +30,6 @@ export class EWDialogHelper {
                 isDamage: isDamage,
                 item: data.item
               };
-              const thisRoll = {};
               const ewroll = new EWRoll(rdata);
               console.warn('New ewroll: ', ewroll);
               ewroll.rollDice().then(() =>

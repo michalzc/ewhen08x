@@ -29,14 +29,13 @@
       <td><select style="width:100%;" name="initAttribute" id="initAttribute">
             {{selectOptions initAttributes selected=current.initAttribute localize=true}}
           </select>
-      </select>
       </td>
     </tr>
      <tr>
       <td>{{localize "Select the Combat Ability that adds to initiative (Everywhen default is Initiative)"}}</td>
       <td><select name="initCombat" id="initCombat">
           {{selectOptions initCombat selected=current.initCombat localize=true}}
-        <select>
+        </select>
       </td>
     </tr>
   </table>

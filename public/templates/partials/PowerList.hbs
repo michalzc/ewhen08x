@@ -10,7 +10,7 @@
                         {{#each powers as |power id|}}
                         <tr>
                             <td class="item-name item" data-item-id="{{power.id}}">
-                                <img src="{{power.img}}" data-edit="img" height="24" width="24">
+                                <img src="{{power.img}}" alt="" data-edit="img" height="24" width="24">
                                 <a class="item-edit" title="Edit">{{power.name}} (<i>{{power.system.power_type}}{{#if (ne power.system.magnitude "none")}},{{power.system.magnitude}}{{/if}}</i>)</a><br>{{power.system.effect}}. 
                                 <em>{{power.system.success_roll}}, {{power.system.difficulty}}, {{power.system.resource_cost}}P</em></td>
                             <td>

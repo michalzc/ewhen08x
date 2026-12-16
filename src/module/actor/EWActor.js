@@ -1,3 +1,4 @@
+/* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */
 import { EWRoll } from '../roll/EWRoll.js';
 import { EWDialogHelper } from '../interaction/EWDialogHelper.js';
 import { getDiceModel } from '../diceModels.js';
@@ -188,7 +189,7 @@ export class EWActor extends Actor {
     // console.warn("ResData Pre: ", resData);
 
     const type = this.type;
-    let totalDmg = 0;
+    let totalDmg;
 
     if (type == 'character') {
 
@@ -236,7 +237,6 @@ export class EWActor extends Actor {
     // console.warn("Called UpdateFrame");
     // const actorData = foundry.utils.duplicate(this.data);
     const resData = foundry.utils.deepClone(this.system.frame);
-    let totalDmg = 0;
 
 
 
@@ -245,7 +245,7 @@ export class EWActor extends Actor {
 
     resData.lasting = lastDmg;
     resData.critical = Math.min(critDmg, 5);
-    totalDmg = lastDmg;
+    const totalDmg = lastDmg;
     const currentLb = resData.max - totalDmg;
     resData.value = currentLb;
 
@@ -262,7 +262,6 @@ export class EWActor extends Actor {
     // console.warn("Called UpdateShields");
 
     const resData = foundry.utils.deepClone(this.system.resources.shield);
-    let totalDmg = 0;
 
     const fatDmg = Number(html.find('#fatigue-dmg').val());
     const regDmg = Number(html.find('#regular-dmg').val());
@@ -273,7 +272,7 @@ export class EWActor extends Actor {
     resData.fatigue = fatDmg;
     resData.lasting = lastDmg;
 
-    totalDmg = regDmg + fatDmg + lastDmg;
+    const totalDmg = regDmg + fatDmg + lastDmg;
     const currentLb = resData.max - totalDmg;
     resData.value = currentLb;
 
@@ -319,7 +318,7 @@ export class EWActor extends Actor {
       'initiative':game.settings.get('ewhen','allSettings').iniName
     };
 
-    let item = null;
+    let item;
     let itemImg = '';
     let itemName = '';
     let isWeapon = false;
@@ -410,11 +409,7 @@ export class EWActor extends Actor {
 
     const weaponData = weapon.system;
 
-    let baseExpr;
-    let addAttr = 'none';
-    let half;
-    let miscMod = 0;
-    let attRank = 0;
+    let attRank;
 
 
 
@@ -423,10 +418,10 @@ export class EWActor extends Actor {
     const wImg = weapon.img;
     const range = weaponData.range;
 
-    baseExpr = weaponDamage.dice;
-    addAttr = weaponDamage.add_attribute;
-    half = weaponDamage.half_attribute;
-    miscMod = weaponDamage.mod;
+    const baseExpr = weaponDamage.dice;
+    const addAttr = weaponDamage.add_attribute;
+    const half = weaponDamage.half_attribute;
+    const miscMod = weaponDamage.mod;
 
     // console.warn("Added Attribute: ", addAttr);
 
@@ -470,9 +465,6 @@ export class EWActor extends Actor {
   rollArmor(armor) {
 
     const armorData = armor.system;
-    const expr = armorData.protection.variable;
-    const img = armor.img;
-    const name = armor.name;
 
     //Bail out if it's a shield or helmet; those don't get rolled
     if(armorData.accessory) return;
@@ -559,7 +551,7 @@ export class EWActor extends Actor {
      * @param {String} action - whether to update (overwrite) or remove the modifier - this is where it's tricky
      */
 
-  applyRemoveTraitModifier (item, action) {
+  applyRemoveTraitModifier (item, _action) {
 
     if(item.type == 'trait') {
       const diceModel = getDiceModel(game);
@@ -576,6 +568,7 @@ export class EWActor extends Actor {
         adata.expression = `${diceModel.numberOfDice + 1}${diceModel.baseDie}kl${diceModel.numberOfDice}`;
       }
 
+      // eslint-disable-next-line no-undef -- #9
       actor.update({ 'system.priority_roll': adata});
     }
 
@@ -588,21 +581,21 @@ export class EWActor extends Actor {
      * @param {Boolean} equip - if true, the item is being equipped; if false, it's being removed
      */
 
+  // eslint-disable-next-line no-unused-vars -- #10
   equipItem(item, equip) {
     const ma = ['strength', 'agility', 'mind', 'appeal'];
     const ca = ['melee', 'ranged', 'defense', 'initiative'];
 
 
 
+    // eslint-disable-next-line no-undef -- #10
     if(item.type == 'armor' && ('equipped' in changed.data)) {
 
-      let bonusIsMain;
-      let penaltyIsMain;
       const armData = item.system;
+      // eslint-disable-next-line no-undef -- #10
       const actorData = foundry.utils.duplicate(actor.system);
       const equipped = armData.equipped;
       const fixed = armData.protection.fixed;
-      const vbl = armData.protection.variable;
       const isAccessory = armData.accessory;
       const bAttrib = armData.bonus.to;
       const bVal = armData.bonus.amount;
@@ -647,6 +640,7 @@ export class EWActor extends Actor {
         }
       }
 
+      // eslint-disable-next-line no-undef -- #10
       actor.update({ 'system': actorData});
 
     }

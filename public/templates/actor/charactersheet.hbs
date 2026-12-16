@@ -2,15 +2,15 @@
 <form class="{{cssClass}}" autocomplete="off">
     <header class="ewhen sheethead">
         <div class="ewhen header-flexitem">
-        <img class="profile-img" style="min-width:64px !important; min-height:64px !important" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" height="64" width="64">
+        <img class="profile-img" style="min-width:64px !important; min-height:64px !important" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" alt="{{actor.name}}" height="64" width="64">
         </div>
         <div class="ewhen header-flexitem name-block">
             <div class="charname">
                 <input class="ewhen charname" style="width:50%; vertical-align:top; background:lightgray;" name="name" type="text" value="{{actor.name}}" placeholder="Name">
                 <div class="form-group" style="float:right; color:white;">
-                <input class="npc-boxes" data-minor-type="rival" id="minorNpc" name="system.isRival" type="checkbox" {{checked isRival}} ><label for="isRival">Rival</label>
-                <input class="npc-boxes" data-minor-type="tough" id="minorNpc" name="system.isTough" type="checkbox" {{checked isTough}} ><label for="isTough">Tough</label>
-                <input class="npc-boxes" data-minor-type="rabble" id="minorNpc" name="system.isRabble" type="checkbox" {{checked isRabble}} ><label for="isRabble">Rabble</label>
+                <input class="npc-boxes" data-minor-type="rival" id="isRival" name="system.isRival" type="checkbox" {{checked isRival}} ><label for="isRival">Rival</label>
+                <input class="npc-boxes" data-minor-type="tough" id="isTough" name="system.isTough" type="checkbox" {{checked isTough}} ><label for="isTough">Tough</label>
+                <input class="npc-boxes" data-minor-type="rabble" id="isRabble" name="system.isRabble" type="checkbox" {{checked isRabble}} ><label for="isRabble">Rabble</label>
                 </div>
             </div>
 

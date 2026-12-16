@@ -1,6 +1,6 @@
 <form class="{{cssClass}}" autocomplete="off">
     <header class="sheet-header">
-        <img src="{{item.img}}" data-edit="img" title="{{item.name}}" height="64" width="64">
+        <img src="{{item.img}}" data-edit="img" title="{{item.name}}" alt="{{item.name}}" height="64" width="64">
         <h1><input name="name" type="text" value="{{item.name}}" placeholder="Name"></h1>
     </header>
     <div>
@@ -35,7 +35,7 @@
                     <input class="ewhen statfield" type="text" name="system.protection.fixed" value="{{protection.fixed}}" data-dtype="Number">
                 </td>
                 <td>
-                    <select style="width:100%;" name="system.protection.variable" />
+                    <select style="width:100%;" name="system.protection.variable">
                     {{selectOptions vprotectOpts selected=protection.variable}}
                     </select>
                 </td>

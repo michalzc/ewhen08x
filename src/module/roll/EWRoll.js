@@ -1,3 +1,4 @@
+/* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */
 /**
 * Not sure whether this should ultimately extend Roll,
 * or stand alone. It *uses* Roll, but I could extend it and
@@ -12,7 +13,6 @@ import { getDiceModel } from '../diceModels.js';
 export class EWRoll {
 
   rollInfo = {};
-  actor={};
   roll={};
   rollObj={};
   result; // for testing
@@ -53,12 +53,7 @@ export class EWRoll {
     *  Ungainly and awkward, like a 13-year-old
     */
   compileRollInfo() {
-    let attrVal = 0;
-    let comVal = 0;
     let cVal = 0;
-    let bdNum = 0;
-    let pdNum = 0;
-    let totalDiceMods = 0;
     let baseDiff = 0;
     const settings = game.settings.get('ewhen', 'allSettings');
 
@@ -77,10 +72,10 @@ export class EWRoll {
         *  Then that tells us whether diceSuffix is kh2 or kl2
         */
 
-    bdNum = Number(this.html.find('#bdice').val());
-    pdNum = Number(this.html.find('#pdice').val());
+    const bdNum = Number(this.html.find('#bdice').val());
+    const pdNum = Number(this.html.find('#pdice').val());
     const diceModel = getDiceModel(game);
-    totalDiceMods = bdNum - pdNum;
+    const totalDiceMods = bdNum - pdNum;
     const diceSuffix = totalDiceMods > 0 ? `kh${diceModel.numberOfDice}` : `kl${diceModel.numberOfDice}`;
 
     let dice = `${diceModel.numberOfDice}${diceModel.baseDie}`;
@@ -128,15 +123,15 @@ export class EWRoll {
        */
 
     const totalMods = baseDiff + Number(othermods);
-    attrVal = attr == 'none' ? 0 : this.actor.system.main_attributes[attr].rank;
-    comVal = combat == 'none' ? 0 : this.actor.system.combat_attributes[combat].rank;
+    const attrVal = attr == 'none' ? 0 : this.actor.system.main_attributes[attr].rank;
+    const comVal = combat == 'none' ? 0 : this.actor.system.combat_attributes[combat].rank;
 
     const rollExpr = dice + '+' + attrVal + '+' + comVal + '+' + cVal + '+' + totalMods;
 
     /**
         * Determine what name to display in the roll message; default to the attribute
         */
-    let displayName = attr;
+    let displayName;
 
     switch(attr) {
       case 'strength': displayName = settings.strName; break;
@@ -227,9 +222,6 @@ export class EWRoll {
   compileDamageRollInfo(){
 
     console.log('Weapon item: ', this.item);
-    let bonus = 0;
-    let penalty = 0;
-    let scaledDmg = '0';
     const bdNum = 0;
     const pdNum = 0;
     let friendlyDmgExtension = '';
@@ -241,9 +233,9 @@ export class EWRoll {
 
     const wpnImg = this.item.img;
 
-    bonus = this.html.find('#bonus').val();
-    penalty = this.html.find('#penalty').val();
-    scaledDmg = this.html.find('#scaled-damage').val();
+    const bonus = this.html.find('#bonus').val();
+    const penalty = this.html.find('#penalty').val();
+    const scaledDmg = this.html.find('#scaled-damage').val();
     const wpnDmg = scaledDmg == '0' ? this.item.system.damage.dice : scaledDmg;
     const dmgMod = this.item.system.damage.mod || 0;
     const wpnAttrib = this.item.system.damage.add_attribute;

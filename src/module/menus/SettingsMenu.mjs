@@ -147,7 +147,6 @@ export class EWSettingsDialog extends HandlebarsApplicationMixin(ApplicationV2) 
 
   async _preparePartContext(id, context) {
     // console.log("Part ID / Context: ", id, "\n", context);
-    const cs = this._getCurrentSettings();
     switch (id) {
       case 'general':context.tab = context.tabs[id];break;
       case 'initsettings':context.tab = context.tabs[id];break;

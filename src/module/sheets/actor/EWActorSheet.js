@@ -1,3 +1,4 @@
+/* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */
 import { EWDialogHelper } from '../../interaction/EWDialogHelper.js';
 
 export default class EWActorSheet extends ActorSheet {
@@ -121,45 +122,6 @@ export default class EWActorSheet extends ActorSheet {
     const element = event.currentTarget;
     const minorType = element.dataset.minorType;
     const actorData = foundry.utils.duplicate(this.actor.system);
-    const rabbleAttack = {
-
-      name: 'Rabble Attack',
-      type: 'weapon',
-      data: {
-        wpn_type:'hordeAttack',
-        damage: {
-          dice:'1d3',
-          scale:1,
-          add_attribute:'none',
-          half_attribute:false,
-          mod:0,
-          ap:0
-        },
-        hands:'one handed',
-        range:0,
-        recoil:0,
-        era:''
-      }
-    };
-    const hordeAttack = {
-      name: 'Horde Attack',
-      type: 'weapon',
-      data: {
-        wpn_type:'hordeAttack',
-        damage: {
-          dice:'2d6kl1',
-          scale:1,
-          add_attribute:'none',
-          half_attribute:false,
-          mod:0,
-          ap:0
-        },
-        hands:'one handed',
-        range:0,
-        recoil:0,
-        era:''
-      }
-    };
 
 
     const downgrade = element.checked;
@@ -210,7 +172,7 @@ export default class EWActorSheet extends ActorSheet {
   // Handle changes to the lifeblood/resolve and critical tracks
   _adjustResource(event) {
     event.preventDefault();
-    let resData = {};
+    let resData;
     const element = event.currentTarget;
 
     const res = element.dataset.resourceName;
@@ -278,7 +240,6 @@ export default class EWActorSheet extends ActorSheet {
 
     const item = this.actor.items.get(itemId);
 
-    const itemRank = item.system.rank;
 
     return this.actor.rollCareer(item);
 
@@ -287,7 +248,6 @@ export default class EWActorSheet extends ActorSheet {
   // trigger the basic, non-pre-populated roll dialog
   _onBasicRoll(event) {
     event.preventDefault();
-    const element = event.currentTarget;
 
     return this.actor.basicRoll();
   }
@@ -295,21 +255,18 @@ export default class EWActorSheet extends ActorSheet {
   // roll if the user clicks on a specific attribute or combat ability
   _onAttributeRoll(event) {
     event.preventDefault();
-    let rank = 0;
     let isCombat = false;
     const element = event.currentTarget;
     const attribute = element.dataset.attribute;
     const settings = game.settings.get('ewhen','allSettings');
 
 
-    let maPicked = '';
-    let caPicked = '';
+    let maPicked;
+    let caPicked;
 
-    const ma = ['strength', 'agility', 'mind', 'appeal'];
     const ca = ['melee', 'ranged', 'defense', 'initiative'];
 
     if(ca.includes(attribute)) {
-      rank = this.actor.system.combat_attributes[attribute].rank;
       isCombat = true;
       caPicked = attribute;
       switch(caPicked) {
@@ -320,7 +277,6 @@ export default class EWActorSheet extends ActorSheet {
         default: maPicked = 'agility';
       }
     } else {
-      rank = this.actor.system.main_attributes[attribute].rank;
       caPicked = 'none';
       maPicked = attribute;
     }
@@ -463,8 +419,8 @@ export default class EWActorSheet extends ActorSheet {
         }
       },
       default: 'two',
-      render: html => console.log('Register interactivity in the rendered dialog'),
-      close: html => console.log('This always is logged no matter which option is chosen')
+      render: _html => console.log('Register interactivity in the rendered dialog'),
+      close: _html => console.log('This always is logged no matter which option is chosen')
     });
     d.render(true);
 

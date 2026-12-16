@@ -1,3 +1,4 @@
+/* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */
 // Imports
 
 import '../styles/ewhen.css';
@@ -92,9 +93,8 @@ Hooks.once('init', () => {
 
   //uppercases; needs work
   Handlebars.registerHelper('proper', function(content) {
-    let result = '';
 
-    result = content[0].toUpperCase() + content.substring(1);
+    const result = content[0].toUpperCase() + content.substring(1);
 
     return result;
 
@@ -150,7 +150,7 @@ Hooks.once('ready', () => {
   const settings = game.settings.get('ewhen','allSettings');
 
   // migrate from 1.1.0
-  if(!settings.hasOwnProperty('creditName') && !settings.hasOwnProperty('currencyName')){
+  if(!Object.hasOwn(settings, 'creditName') && !Object.hasOwn(settings, 'currencyName')){
     settings.creditName = 'credit';
     settings.currencyName = 'currency';
     game.settings.set('ewhen','allSettings',settings);
@@ -216,13 +216,10 @@ Hooks.on('updateItem', function(actor, item, changed){
 
   if(item.type == 'armor' && ('equipped' in changed.data)) {
 
-    let bonusIsMain;
-    let penaltyIsMain;
     const armData = item.system;
     const actorData = foundry.utils.duplicate(actor.system);
     const equipped = armData.equipped;
     const fixed = armData.protection.fixed;
-    const vbl = armData.protection.variable;
     const isAccessory = armData.accessory;
     const bAttrib = armData.bonus.to;
     const bVal = armData.bonus.amount;
@@ -291,13 +288,10 @@ Hooks.on('deleteItem', function(actor, item){
 
   if (type == 'armor') {
 
-    let bonusIsMain;
-    let penaltyIsMain;
     const armData = item.system;
     const actorData = foundry.utils.duplicate(actor.system);
     const equipped = armData.equipped;
     const fixed = armData.protection.fixed;
-    const vbl = armData.protection.variable;
     const isAccessory = armData.accessory;
     const bAttrib = armData.bonus.to;
     const bVal = armData.bonus.amount;
@@ -370,7 +364,7 @@ Hooks.on('renderChatMessage', (app, html) => {
  */
 
 // Convert initiative to Everywhen Priority "ladder" if setting active
-Hooks.on('preUpdateCombatant', function(combatant, changed, diff) {
+Hooks.on('preUpdateCombatant', function(combatant, changed, _diff) {
 
 
   if(game.settings.get('ewhen', 'allSettings').priority) { return; }
@@ -393,7 +387,7 @@ Hooks.on('getCombatTrackerEntryContext', (tracker, options) => {
  * Actor / Token Hooks
  */
 
-Hooks.on('updateToken', function(token, changed, diff){
+Hooks.on('updateToken', function(token, _changed, _diff){
 
   console.log('Also Updating Token: ', token.name, token._id);
 

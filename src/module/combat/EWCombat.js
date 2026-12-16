@@ -1,4 +1,5 @@
-import { DICE_MODELS, DEFAULT_DICE_MODEL, getDiceModel } from '../diceModels.js';
+/* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */
+import { getDiceModel } from '../diceModels.js';
 
 export class EWCombat extends Combat {
 
@@ -19,7 +20,7 @@ export class EWCombat extends Combat {
             const updateDiffs = new Array();
             const combatant = result[1];
             const adjInit = result[0];
-            const diff = {_id:combatant._id, 'initiative':adjInit, 'initiative':adjInit};
+            const diff = {_id:combatant._id, 'initiative':adjInit};
             updateDiffs.push(diff);
             // console.log("Combatant: ", combatant);
             // console.log("Adjinit: ", adjInit);
@@ -73,6 +74,7 @@ export class EWCombat extends Combat {
       if(isPC){
         const initAttribute = game.settings.get('ewhen', 'allSettings').initAttribute;
         const initCombat = game.settings.get('ewhen', 'allSettings').initCombat;
+        // eslint-disable-next-line no-undef -- #11
         let initFormula = `${diceModel.numberOfDice + diceModel.baseDie}kh${diceModel.numberOfDice} + ${initAttribute} + ${initCombat}`;
 
         if(game.settings.get('ewhen', 'allSettings').singleDieInit) {
@@ -109,7 +111,7 @@ export class EWCombat extends Combat {
             const updateDiffs = new Array();
             const combatant = result[1];
             const adjInit = result[0];
-            const diff = {_id:combatant._id, 'initiative':adjInit, 'initiative':adjInit};
+            const diff = {_id:combatant._id, 'initiative':adjInit};
             updateDiffs.push(diff);
             // console.log("Combatant: ", combatant);
             /* console.log("Adjinit: ", adjInit);
@@ -124,7 +126,6 @@ export class EWCombat extends Combat {
       const initAttribute = game.settings.get('ewhen', 'allSettings').initAttribute;
       const initCombat = game.settings.get('ewhen', 'allSettings').initCombat;
 
-      const cimd = 0;
       for (const c of this.combatants) {
         rrlist.push(c.id);
         /*cibd = c.actor.system.priority_roll.bd;
@@ -148,7 +149,7 @@ export class EWCombat extends Combat {
      * Converts initiative from rolled initiative to Priority Ladder position
      * @param {Combatant} com - combatant object drawn from the current combat
      */
-  async convertInitiative(com, init) {
+  async convertInitiative(com, _init) {
 
     if(game.settings.get('ewhen', 'allSettings').priority === false) { return; }
 
@@ -205,7 +206,6 @@ export class EWCombat extends Combat {
     const initRoll = initiative.total;
     //console.log("INitExpr: ", initExpr);
     // console.log("InitRoll: ", initRoll);
-    const name = actor.name;
     const isRival = actor.system.isRival;
     const isTough = actor.system.isTough;
     const isRabble = actor.system.isRabble;
