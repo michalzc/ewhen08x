@@ -1,7 +1,7 @@
 <form class="{{cssClass}}" autocomplete="off">
     <header class="sheet-header">
-        <img src="{{item.img}}" data-edit="img" title="{{item.name}}" height="64" width="64"/>
-        <h1><input name="name" type="text" value="{{item.name}}" placeholder="Name"/></h1>
+        <img src="{{item.img}}" data-edit="img" title="{{item.name}}" height="64" width="64">
+        <h1><input name="name" type="text" value="{{item.name}}" placeholder="Name"></h1>
     </header>
     <div>
         <table>
@@ -32,7 +32,7 @@
             </tr>
             <tr>
                 <td>
-                    <input class="ewhen statfield" type="text" name="system.protection.fixed" value="{{protection.fixed}}" data-dtype="Number"/>
+                    <input class="ewhen statfield" type="text" name="system.protection.fixed" value="{{protection.fixed}}" data-dtype="Number">
                 </td>
                 <td>
                     <select style="width:100%;" name="system.protection.variable" />
@@ -41,14 +41,14 @@
                 </td>
                 {{#if (setting "useScale")}}
                 <td>
-                    <input class="ewhen statfield" type="text" name="system.protection.scale" value="{{protection.scale}}" data-dtype="Number"/>
+                    <input class="ewhen statfield" type="text" name="system.protection.scale" value="{{protection.scale}}" data-dtype="Number">
                 </td>
                 {{/if}}
                 <td class="align-center">
-                    <input name="system.accessory" type="checkbox" {{checked accessory}} />
+                    <input name="system.accessory" type="checkbox" {{checked accessory}} >
                 </td>
                 <td class="align-center">
-                    <input name="system.equipped" type="checkbox" {{checked equipped}} />
+                    <input name="system.equipped" type="checkbox" {{checked equipped}} >
                 </td>
             </tr>
         </table>
@@ -71,7 +71,7 @@
                     </select>
                 </td>
                 <td>
-                    <input class="ewhen statfield" type="text" name="system.bonus.amount" value="{{bonus.amount}}" data-dtype="Number" />
+                    <input class="ewhen statfield" type="text" name="system.bonus.amount" value="{{bonus.amount}}" data-dtype="Number" >
                 </td>
                 <td>
                     <select name="system.penalty.to">
@@ -79,10 +79,10 @@
                     </select>
                 </td>
                 <td>
-                    <input class="ewhen statfield" type="text" name="system.penalty.amount" value="{{penalty.amount}}" data-dtype="Number"/>
+                    <input class="ewhen statfield" type="text" name="system.penalty.amount" value="{{penalty.amount}}" data-dtype="Number">
                 </td>
                 <td>
-                    <input type="text" name="system.diffmod.to" value="{{diffmod.to}}" />
+                    <input type="text" name="system.diffmod.to" value="{{diffmod.to}}" >
                 </td>
                 
             </tr>

@@ -1,7 +1,7 @@
 <form class="{{cssClass}}" autocomplete="off">
     <header class="sheet-header">
-        <img src="{{item.img}}" data-edit="img" title="{{item.name}}" height="64" width="64"/>
-        <h1><input name="name" type="text" value="{{item.name}}" placeholder="Name"/></h1>
+        <img src="{{item.img}}" data-edit="img" title="{{item.name}}" height="64" width="64">
+        <h1><input name="name" type="text" value="{{item.name}}" placeholder="Name"></h1>
     </header>
 {{log "Data in item sheet: " data}}
     <div>
@@ -49,13 +49,13 @@
                     </select>
                 </td>
                 <td>
-                    <input name="system.damage.half_attribute" type="checkbox" {{checked damage.half_attribute}} />
+                    <input name="system.damage.half_attribute" type="checkbox" {{checked damage.half_attribute}} >
                 </td>
                 <td>
-                   <input class="ewhen statfield" type="text" name="system.damage.mod" value="{{damage.mod}}" data-dtype="Number"/>
+                   <input class="ewhen statfield" type="text" name="system.damage.mod" value="{{damage.mod}}" data-dtype="Number">
                 </td>
                 <td>
-                    <input class="ewhen statfield" type="text" name="system.damage.ap" value="{{damage.ap}}" data-dtype="Number" />
+                    <input class="ewhen statfield" type="text" name="system.damage.ap" value="{{damage.ap}}" data-dtype="Number" >
                 </td>
             </tr>
             </table>
@@ -66,13 +66,13 @@
                 <th>{{localize "EW.game_term.scale"}}</th>
               </tr>
                 <td>
-                    <input class="ewhen statfield" type="text" name="system.range" value="{{range}}" data-dtype="Number"/>
+                    <input class="ewhen statfield" type="text" name="system.range" value="{{range}}" data-dtype="Number">
                 </td>
                 <td>
-                    <input class="ewhen statfield" type="text" name="system.recoil" value="{{recoil}}" data-dtype="Number"/>
+                    <input class="ewhen statfield" type="text" name="system.recoil" value="{{recoil}}" data-dtype="Number">
                 </td>
                 <td>
-                    <input class="ewhen statfield" type="text" name="system.damage.scale" value="{{damage.scale}}" data-dtype="Number"/>
+                    <input class="ewhen statfield" type="text" name="system.damage.scale" value="{{damage.scale}}" data-dtype="Number">
                 </td>
             </tr>
         </table>
@@ -84,7 +84,7 @@
             </tr>
             <tr>
                 <td>
-                    <input class="ewhen statfield" type="text" name="system.notes" value="{{notes}}" data-dtype="String"/>
+                    <input class="ewhen statfield" type="text" name="system.notes" value="{{notes}}" data-dtype="String">
                 </td>
             </tr>
         </table>
