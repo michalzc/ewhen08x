@@ -8,12 +8,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Development workflow
 
-- The dev environment is a Nix flake built on `foundry-dev` (`github:michalzc/foundry-dev`), entered with direnv (`.envrc`) or `nix develop`. It pins Foundry 14.371 and Node 24. Your licensed Foundry archive must be in the Nix store with the pinned hash (see the foundry-dev README).
+- The dev environment is a Nix flake built on `foundry-dev` (`github:michalzc/foundry-dev`), entered with direnv (`.envrc`) or `nix develop`. It pins Foundry 14.371 and Node 24. Your licensed Foundry archive must be in the Nix store with the pinned hash (see the foundry-dev README). After editing `flake.nix`, run `direnv reload` before `start-dev`, which otherwise runs the old configuration.
+- Foundry's sources are linked read-only at `foundryvtt-api/`; `foundryvtt-api.md` says where to look. Check Foundry API assumptions there.
 - Layout: sources in `src/` (`src/module/` JS, entry `src/module/ewhen.js`; `src/styles/ewhen.css`, imported by the entry; `src/system.json`, `src/template.json`, `src/lang/*.json`), files copied as they are in `public/` (`templates/`, `assets/`). Vite builds everything into `build/` (`npm run build`, or `npm run dev` to watch). `tools/vite-plugin-system-meta.mjs` emits the JSON files and watches them along with `public/`.
-- Run `start-dev --join --watch` to build, link `build/` into `foundryvtt-data/Data/systems/ewhen-ng`, start Foundry on port 33000 and open the `ewhen-dev` world as Gamemaster in Chromium (CDP on 9223). After an edit, run `start-dev reload`. After changing `system.json` or `template.json`, run `start-dev restart-world`. `start-dev --headless --join` runs it without a window.
+- Run `start-dev --join --watch` to build, link `build/` into `foundryvtt-data/Data/systems/ewhen-ng`, start Foundry on port 33000 and open the `ewhen-dev` world as Gamemaster in Chromium (CDP on 9223). After an edit, run `start-dev reload`. After changing `system.json` or `template.json`, run `start-dev restart-world`. `start-dev --headless --join` runs it without a window. The `ewhen-dev` world exists only in a local `foundryvtt-data/`; without it, a check in Foundry is left to the user.
+- `master` is protected: commit on a feature branch and merge through a pull request.
 - Checks: `npm run lint` (ESLint for JS and Handlebars templates, Stylelint for CSS; `lint:js`, `lint:templates`, `lint:styles` run one each, `lint:fix` autofixes JS and templates) and `npm test` (`node --test` over `tools/*.test.mjs`). CI runs lint, test and build on PRs and pushes to `master`. Rules, legacy exceptions and the suppression policy (every `eslint-disable` carries a reason or an issue reference) are in `docs/linting.md`.
-- The system id is defined once, as `SYSTEM_ID` in `src/module/systemId.js`, and must equal `id` in `src/system.json`. Build template paths with its `templatePath('roll/EWBasicRoll.hbs')`, and pass `SYSTEM_ID` as the namespace of every `game.settings` call and the scope of sheet registrations. Templates include partials by the id-free names `templates.js` preloads them under (`{{> 'ew.MainAttributes'}}`). `tools/system-id.test.mjs` fails on a hard-coded id and on a path to a missing template. The CSS class `ewhen`, the entry file names, `CONFIG.ewhen`, `game.EW` and the `EW.*` keys are not derived from the id and keep their names.
-- Releases: bump `version` in `src/system.json`. The `manifest`/`download` URLs point at this repository's latest GitHub release assets (`system.json`, `ewhen-ng.zip`); no workflow builds them yet.
+- The system id is defined once, in `src/module/systemId.js`: build template paths, settings namespaces and sheet scopes from it (`tools/system-id.test.mjs` enforces this).
+- Releases: bump `version` in `src/system.json`, `package.json` and `package-lock.json` (`tools/package-metadata.test.mjs` keeps them in step). The `manifest`/`download` URLs point at this repository's latest GitHub release assets (`system.json`, `ewhen-ng.zip`); no workflow builds them yet.
 - `src/template.json` is the legacy data model (no `DataModel` classes). Adding a field to an actor or item type means editing `template.json`. Existing documents pick up the new field only after a reload.
 
 ## Architecture
@@ -37,7 +39,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Codebase quirks
 
-- The code is a mix of v12 APIs (`ApplicationV2` for the settings menu) and legacy ones (`ActorSheet`/`ItemSheet` v1, `Dialog`, jQuery `html.on`).
 - There is a lot of leftover `console.log`/`console.warn` debugging and commented-out code (for example the deprecated `preCreateItem` icon hooks, which were removed on purpose because they broke custom item icons).
 
 ## Agent skills
