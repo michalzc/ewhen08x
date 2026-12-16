@@ -18,7 +18,7 @@ This is a single-context repo:
 ├── GLOSSARY.md
 ├── docs/adr/
 │   └── 0001-<decision>.md
-└── module/
+└── src/module/
 ```
 
 ## Use the glossary's vocabulary

@@ -1,5 +1,7 @@
 // Imports
 
+import "../styles/ewhen.css";
+
 import { preloadHandlebarsTemplates } from "./templates.js";
 import { EW } from "./config.js";
 import { EWActor } from "./actor/EWActor.js";

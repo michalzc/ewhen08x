@@ -4,23 +4,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-An unofficial Foundry VTT **game system** (id `ewhen`) for the *Everywhen* RPG (also usable for Barbarians of Lemuria / Honor+Intrigue). It targets Foundry **v12** (`system.json` compatibility: min 12, verified 12, max 13). The design goal is low automation: a character sheet, Everywhen initiative/damage tracking, and dice rolling. There is no targeting or automatic damage application.
+An unofficial Foundry VTT **game system** (id `ewhen`) for the *Everywhen* RPG (also usable for Barbarians of Lemuria / Honor+Intrigue). The code was written for Foundry **v12**; the repo now targets Foundry **v14** (`src/system.json` compatibility: min 14, verified 14.371), but the code has not been ported yet, so expected v12-era breakage at runtime is not a regression. The design goal is low automation: a character sheet, Everywhen initiative/damage tracking, and dice rolling. There is no targeting or automatic damage application.
 
 ## Development workflow
 
-- There is no build step, bundler, package.json, linter or test suite. Foundry loads `module/ewhen.js` directly as an ES module, along with `styles/ewhen.css` and `lang/*.json`, as declared in `system.json`.
-- To test a change, put (or symlink) the repo into Foundry's `Data/systems/ewhen/` directory and reload the world. The folder name must be `ewhen`, because every template path is hard-coded as `systems/ewhen/templates/...`.
-- Releases: bump `version` in `system.json`. The `manifest`/`download` URLs point at GitHub release assets (`ewhen-master.zip`).
-- `template.json` is the legacy data model (no `DataModel` classes). Adding a field to an actor or item type means editing `template.json`. Existing documents pick up the new field only after a reload.
+- The dev environment is a Nix flake built on `foundry-dev` (`github:michalzc/foundry-dev`), entered with direnv (`.envrc`) or `nix develop`. It pins Foundry 14.371 and Node 24. Your licensed Foundry archive must be in the Nix store with the pinned hash (see the foundry-dev README).
+- Layout: sources in `src/` (`src/module/` JS, entry `src/module/ewhen.js`; `src/styles/ewhen.css`, imported by the entry; `src/system.json`, `src/template.json`, `src/lang/*.json`), files copied as they are in `public/` (`templates/`, `assets/`). Vite builds everything into `build/` (`npm run build`, or `npm run dev` to watch). `tools/vite-plugin-system-meta.mjs` emits the JSON files and watches them along with `public/`.
+- Run `start-dev --join --watch` to build, link `build/` into `foundryvtt-data/Data/systems/ewhen`, start Foundry on port 33000 and open the `ewhen-dev` world as Gamemaster in Chromium (CDP on 9223). After an edit, run `start-dev reload`. After changing `system.json` or `template.json`, run `start-dev restart-world`. `start-dev --headless --join` runs it without a window.
+- There is no linter or test suite yet.
+- Every template path is hard-coded as `systems/ewhen/templates/...`, so the system id must stay `ewhen` until a rename changes all of them.
+- Releases: bump `version` in `src/system.json`. The `manifest`/`download` URLs still point at the original upstream's GitHub release assets.
+- `src/template.json` is the legacy data model (no `DataModel` classes). Adding a field to an actor or item type means editing `template.json`. Existing documents pick up the new field only after a reload.
 
 ## Architecture
 
-**Entry point: `module/ewhen.js`.** The `init` hook sets `CONFIG.ewhen = EW` (from `config.js`), exposes the classes on `game.EW`, registers `EWActorSheet` (character, vehicle) and `EWItemSheet` (all item types), sets the `EWActor` and `EWCombat` document classes, preloads partials (`templates.js`) and registers the Handlebars helpers (`ife`, `times`, `setting`, `getCustomName`, `concat`, `and`, `or`, ...). The file also contains:
+**Entry point: `src/module/ewhen.js`.** The `init` hook sets `CONFIG.ewhen = EW` (from `config.js`), exposes the classes on `game.EW`, registers `EWActorSheet` (character, vehicle) and `EWItemSheet` (all item types), sets the `EWActor` and `EWCombat` document classes, preloads partials (`templates.js`) and registers the Handlebars helpers (`ife`, `times`, `setting`, `getCustomName`, `concat`, `and`, `or`, ...). The file also contains:
 - `ready` hook: settings migrations (from pre-1.1.0 individual settings, and from 1.1.0).
 - `updateItem`/`deleteItem` hooks: apply or revert the attribute bonuses and penalties of equipped armor, plus `armorbonus` for accessories, by writing **directly into the actor's stored ranks** (they are not derived data). `EWActor.equipItem` has a near-duplicate of this logic.
 - `renderChatMessage` hook: tooltip toggles and the "legendize" (spend a Hero Point) button on chat cards.
 
-**Settings live in a single object.** All system settings are stored in one world setting, `game.settings.get("ewhen", "allSettings")` (defaults are in `settings.js`). It is edited through a custom ApplicationV2 menu (`menus/SettingsMenu.mjs` + `templates/menus/*.hbs`). To add a setting, add it to the defaults in `settings.js`, to the menu's context and form handling, and to a migration in `ewhen.js` if existing worlds need a value. Templates read settings with the `{{setting "key"}}` helper. Custom attribute display names are the `strName`/`agiName`/`melName`/... keys, which `getCustomName` builds from the first 3 letters of an attribute.
+**Settings live in a single object.** All system settings are stored in one world setting, `game.settings.get("ewhen", "allSettings")` (defaults are in `settings.js`). It is edited through a custom ApplicationV2 menu (`src/module/menus/SettingsMenu.mjs` + `public/templates/menus/*.hbs`). To add a setting, add it to the defaults in `settings.js`, to the menu's context and form handling, and to a migration in `ewhen.js` if existing worlds need a value. Templates read settings with the `{{setting "key"}}` helper. Custom attribute display names are the `strName`/`agiName`/`melName`/... keys, which `getCustomName` builds from the first 3 letters of an attribute.
 
 **Roll pipeline.** A sheet click handler (`EWActorSheet._on*Roll`) calls an `EWActor` method (`rollAttribute`, `rollCareer`, `rollWeaponDamage`, `rollArmor`, `basicRoll`). That method builds dialog data and calls `EWDialogHelper.generateRollDialog(CONFIG.ewhen.DIALOG_TYPE.*, data)`, which renders a `templates/roll/*.hbs` dialog. On submit, it builds `new EWRoll({html, actor, isDamage, item})`, which **parses the submitted dialog HTML** to compile the roll expression (`compileRollInfo` / `compileDamageRollInfo` / `compileArmorRollInfo`), then runs `rollDice()` and `createChatMessage()`. Renaming form fields in the roll templates therefore breaks `EWRoll`.
 
@@ -30,13 +33,12 @@ An unofficial Foundry VTT **game system** (id `ewhen`) for the *Everywhen* RPG (
 
 **Actors.** There is one character sheet for heroes, rivals, toughs and rabble (the `isRival`/`isTough`/`isRabble` flags in actor system data; the sheet shows different content per flag). Vehicles use `vehiclesheet.hbs`, with frame/shield tracks. The sheet template is chosen as `templates/actor/${type}sheet.hbs`; item sheets are chosen the same way by item type.
 
-**Localization.** Keys are under `EW.*` in `lang/en.json` and `lang/fr.json`. Add new keys to both files.
+**Localization.** Keys are under `EW.*` in `src/lang/en.json` and `src/lang/fr.json`. Add new keys to both files.
 
 ## Codebase quirks
 
 - The code is a mix of v12 APIs (`ApplicationV2` for the settings menu) and legacy ones (`ActorSheet`/`ItemSheet` v1, `Dialog`, jQuery `html.on`). Follow the style of the file you are editing.
 - There is a lot of leftover `console.log`/`console.warn` debugging and commented-out code (for example the deprecated `preCreateItem` icon hooks, which were removed on purpose because they broke custom item icons).
-- `styles/ewhen-old.css` is not loaded. Only `styles/ewhen.css` is.
 
 ## Agent skills
 

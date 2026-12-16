@@ -1,19 +1,50 @@
 {
-  description = "Everywhen Foundry VTT system - dev shell";
+  description = "Development environment for the Everywhen Foundry VTT system";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-utils.url = "github:numtide/flake-utils";
+    foundry-dev.url = "github:michalzc/foundry-dev";
+    nixpkgs.follows = "foundry-dev/nixpkgs";
   };
 
-  outputs = { nixpkgs, flake-utils, ... }:
-    flake-utils.lib.eachDefaultSystem (system:
-      let
-        pkgs = nixpkgs.legacyPackages.${system};
-      in
-      {
-        devShells.default = pkgs.mkShell {
-          packages = [ pkgs.gh ];
+  outputs =
+    { foundry-dev, nixpkgs, ... }:
+    let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+      env = foundry-dev.lib.mkFoundryEnvironment {
+        inherit system;
+        foundry = {
+          version = "14.371";
+          sha256 = "sha256-AjqoPT3ACvnbHeIGU9Exf2N/24DPM+8PiIW0DPN5wec=";
         };
-      });
+        nodejsMajor = 24;
+        port = 33000;
+        extraPackages = [ pkgs.gh ];
+        development = {
+          packageType = "system";
+          packageId = "ewhen";
+          worldId = "ewhen-dev";
+          worldTitle = "Everywhen Development";
+          debugPort = 9223;
+          autoJoin = "Gamemaster";
+        };
+      };
+    in
+    {
+      devShells.${system} = {
+        default = env.devShell;
+        foundry = env.devShell;
+      };
+      apps.${system} = {
+        start-foundry = env.app;
+        start-dev = env.devApp;
+      };
+      packages.${system} = {
+        foundryvtt = env.package;
+        foundryvtt-14 = env.package;
+        start-foundry = env.launcher;
+        start-dev = env.devLauncher;
+      };
+      formatter.${system} = env.formatter;
+    };
 }
