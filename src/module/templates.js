@@ -1,27 +1,31 @@
+import { templatePath } from './systemId.js';
+
+const partial = name => [`ew.${name}`, templatePath(`partials/${name}.hbs`)];
+
+// The partials, by the name templates include them with, such as `{{> 'ew.MainAttributes'}}`.
+// The names hold no system id, so the templates need no change when the system is renamed.
+export const PARTIALS = Object.fromEntries([
+  // Shared Partials
+  'DiffList',
+
+  // Actor Sheet Partials
+  'MainAttributes',
+  'CombatAttributes',
+  'CareerList',
+  'HealthTracks',
+  'BoonList',
+  'FlawList',
+  'PowerList',
+  'WeaponList',
+  'EquipmentList',
+  'ArmorList',
+  'VehicleSpecs',
+
+  // Item Sheet Partials
+  'EraSelect',
+  'AttributeSelect'
+].map(partial));
+
 export const preloadHandlebarsTemplates = async function() {
-  return loadTemplates([
-
-    // Shared Partials
-    'systems/ewhen/templates/partials/DiffList.hbs',
-
-
-    // Actor Sheet Partials
-    'systems/ewhen/templates/partials/MainAttributes.hbs',
-    'systems/ewhen/templates/partials/CombatAttributes.hbs',
-    'systems/ewhen/templates/partials/CareerList.hbs',
-    'systems/ewhen/templates/partials/HealthTracks.hbs',
-    'systems/ewhen/templates/partials/BoonList.hbs',
-    'systems/ewhen/templates/partials/FlawList.hbs',
-    'systems/ewhen/templates/partials/PowerList.hbs',
-    'systems/ewhen/templates/partials/WeaponList.hbs',
-    'systems/ewhen/templates/partials/EquipmentList.hbs',
-    'systems/ewhen/templates/partials/ArmorList.hbs',
-    'systems/ewhen/templates/partials/VehicleSpecs.hbs',
-    //"systems/ewhen/templates/partials/PointPoolList.hbs",
-
-    // Item Sheet Partials
-    'systems/ewhen/templates/partials/EraSelect.hbs',
-    'systems/ewhen/templates/partials/AttributeSelect.hbs'
-    // Roll Sheet Partials
-  ]);
+  return loadTemplates(PARTIALS);
 };

@@ -12,6 +12,9 @@ import EWActorSheet from './sheets/actor/EWActorSheet.js';
 import { registerSettings } from './settings.js';
 import { EWMessageHelper } from './interaction/EWMessageHelper.js';
 import { EWDialogHelper } from './interaction/EWDialogHelper.js';
+import { SYSTEM_ID } from './systemId.js';
+import { copySettingsFromOldNamespace } from './migrations/settingsNamespace.js';
+import { worldSettingsStore } from './migrations/worldSettingsStore.js';
 
 
 
@@ -38,9 +41,9 @@ Hooks.once('init', () => {
   Items.unregisterSheet('core', ItemSheet);
 
   // Register System sheets
-  Actors.registerSheet('ewhen', EWActorSheet, { types:['character', 'vehicle'], makeDefault:true });
+  Actors.registerSheet(SYSTEM_ID, EWActorSheet, { types:['character', 'vehicle'], makeDefault:true });
 
-  Items.registerSheet('ewhen', EWItemSheet, {types: ['career', 'trait', 'power', 'armor', 'weapon', 'equipment'], makeDefault:true });
+  Items.registerSheet(SYSTEM_ID, EWItemSheet, {types: ['career', 'trait', 'power', 'armor', 'weapon', 'equipment'], makeDefault:true });
 
   // CONFIG.debug.hooks = true;
 
@@ -115,7 +118,7 @@ Hooks.once('init', () => {
   Handlebars.registerHelper('setting', function(arg){
     // console.warn("Passed Setting Name: ", arg);
     if (arg == '' || arg == 'non' || arg == undefined) { return ; }
-    return game.settings.get('ewhen', 'allSettings')[arg];
+    return game.settings.get(SYSTEM_ID, 'allSettings')[arg];
   });
 
 
@@ -146,47 +149,55 @@ Hooks.once('init', () => {
   });
 });
 
-Hooks.once('ready', () => {
-  const settings = game.settings.get('ewhen','allSettings');
+Hooks.once('ready', async () => {
+  // A world moved from the original Everywhen system keeps its settings under the old namespace: copy them first,
+  // so the migrations below also bring them up to date.
+  await copySettingsFromOldNamespace({
+    isGM: game.user.isGM,
+    store: worldSettingsStore(game.settings),
+    notify: () => ui.notifications.info(game.i18n.localize('EW.SETTINGS.migratedFromEverywhen'))
+  });
+
+  const settings = game.settings.get(SYSTEM_ID,'allSettings');
 
   // migrate from 1.1.0
   if(!Object.hasOwn(settings, 'creditName') && !Object.hasOwn(settings, 'currencyName')){
     settings.creditName = 'credit';
     settings.currencyName = 'currency';
-    game.settings.set('ewhen','allSettings',settings);
+    game.settings.set(SYSTEM_ID,'allSettings',settings);
   }
 
 
   // migrate from pre-1.1.0
 
-  if (game.settings.settings.has('ewhen.diceType')) {
+  if (game.settings.settings.has(`${SYSTEM_ID}.diceType`)) {
     console.log('Migrating Everywhen Settings...');
     const migrate = {
-      diceType : game.settings.get('ewhen','diceType'),
-      singleDieInit : game.settings.get('ewhen','singleDieInit'),
-      initAttribute : game.settings.get('ewhen','initAttribute'),
-      initCombat : game.settings.get('ewhen', 'initCombat'),
-      priority : game.settings.get('ewhen', 'priority'),
-      rerollPerRound : game.settings.get('ewhen', 'rerollPerRound'),
-      meleeLink : game.settings.get('ewhen', 'meleeLink'),
-      rangedLink : game.settings.get('ewhen', 'rangedLink'),
-      defenseLink : game.settings.get('ewhen', 'defenseLink'),
-      useResolve : game.settings.get('ewhen', 'useResolve'),
-      useCritical : game.settings.get('ewhen', 'useCritical'),
-      useArcana : game.settings.get('ewhen', 'useArcana'),
-      useFaith : game.settings.get('ewhen', 'useFaith'),
-      usePsionics : game.settings.get('ewhen', 'usePsionics'),
-      useScale : game.settings.get('ewhen', 'useScale'),
-      useCredit : game.settings.get('ewhen', 'useCredit'),
-      rabbleStrength : game.settings.get('ewhen', 'rabbleStrength'),
-      strName : game.settings.get('ewhen', 'strName'),
-      agiName : game.settings.get('ewhen', 'agiName'),
-      minName : game.settings.get('ewhen', 'minName'),
-      appName : game.settings.get('ewhen', 'appName'),
-      melName : game.settings.get('ewhen', 'melName'),
-      ranName : game.settings.get('ewhen', 'ranName'),
-      defName : game.settings.get('ewhen', 'defName'),
-      iniName : game.settings.get('ewhen', 'iniName'),
+      diceType : game.settings.get(SYSTEM_ID,'diceType'),
+      singleDieInit : game.settings.get(SYSTEM_ID,'singleDieInit'),
+      initAttribute : game.settings.get(SYSTEM_ID,'initAttribute'),
+      initCombat : game.settings.get(SYSTEM_ID, 'initCombat'),
+      priority : game.settings.get(SYSTEM_ID, 'priority'),
+      rerollPerRound : game.settings.get(SYSTEM_ID, 'rerollPerRound'),
+      meleeLink : game.settings.get(SYSTEM_ID, 'meleeLink'),
+      rangedLink : game.settings.get(SYSTEM_ID, 'rangedLink'),
+      defenseLink : game.settings.get(SYSTEM_ID, 'defenseLink'),
+      useResolve : game.settings.get(SYSTEM_ID, 'useResolve'),
+      useCritical : game.settings.get(SYSTEM_ID, 'useCritical'),
+      useArcana : game.settings.get(SYSTEM_ID, 'useArcana'),
+      useFaith : game.settings.get(SYSTEM_ID, 'useFaith'),
+      usePsionics : game.settings.get(SYSTEM_ID, 'usePsionics'),
+      useScale : game.settings.get(SYSTEM_ID, 'useScale'),
+      useCredit : game.settings.get(SYSTEM_ID, 'useCredit'),
+      rabbleStrength : game.settings.get(SYSTEM_ID, 'rabbleStrength'),
+      strName : game.settings.get(SYSTEM_ID, 'strName'),
+      agiName : game.settings.get(SYSTEM_ID, 'agiName'),
+      minName : game.settings.get(SYSTEM_ID, 'minName'),
+      appName : game.settings.get(SYSTEM_ID, 'appName'),
+      melName : game.settings.get(SYSTEM_ID, 'melName'),
+      ranName : game.settings.get(SYSTEM_ID, 'ranName'),
+      defName : game.settings.get(SYSTEM_ID, 'defName'),
+      iniName : game.settings.get(SYSTEM_ID, 'iniName'),
       lbdName : game.i18n.localize('EW.attribute.resource.lifeblood'),
       resName : game.i18n.localize('EW.attribute.resource.resolve'),
       critName : game.i18n.localize('EW.attribute.resource.critical'),
@@ -197,7 +208,7 @@ Hooks.once('ready', () => {
       creditName : game.i18n.localize('EW.game_term.creditval'),
       currencyName : game.i18n.localize('EW.game_term.currency')
     };
-    game.settings.set('ewhen', 'allSettings', migrate);
+    game.settings.set(SYSTEM_ID, 'allSettings', migrate);
   }
 
 });
@@ -367,7 +378,7 @@ Hooks.on('renderChatMessage', (app, html) => {
 Hooks.on('preUpdateCombatant', function(combatant, changed, _diff) {
 
 
-  if(game.settings.get('ewhen', 'allSettings').priority) { return; }
+  if(game.settings.get(SYSTEM_ID, 'allSettings').priority) { return; }
 
   if (!('initiative' in changed)) { return; }
 

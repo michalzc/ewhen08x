@@ -40,7 +40,7 @@
     </header>
     <div class="ewhen flexcol">
          <div class="ewhen flexrow" style="color:white; ">
-                {{> 'systems/ewhen/templates/partials/HealthTracks.hbs'}}
+                {{> 'ew.HealthTracks'}}
             </div>
     </div>
 
@@ -55,19 +55,19 @@
         <div class="tab main" data-group="primary" data-tab="main">
             <div class="ewhen flexcol"> {{!--Outermost Flex Container--}}
                 <div class="ewhen flexrow">
-                    {{> 'systems/ewhen/templates/partials/MainAttributes.hbs'}}
-                    {{> 'systems/ewhen/templates/partials/CombatAttributes.hbs'}}
-                {{#unless isRabble}} {{> 'systems/ewhen/templates/partials/CareerList.hbs'}} {{/unless}}
+                    {{> 'ew.MainAttributes'}}
+                    {{> 'ew.CombatAttributes'}}
+                {{#unless isRabble}} {{> 'ew.CareerList'}} {{/unless}}
                 </div>
                 <div class="ewhen flexrow">
                     <div class="ewhen flex-item">
-                        {{> 'systems/ewhen/templates/partials/BoonList.hbs'}}
-                        {{> 'systems/ewhen/templates/partials/FlawList.hbs'}}
+                        {{> 'ew.BoonList'}}
+                        {{> 'ew.FlawList'}}
 
                     </div>
                     <div class="ewhen flex-item">
-                        {{> 'systems/ewhen/templates/partials/WeaponList.hbs'}}
-                        {{> 'systems/ewhen/templates/partials/ArmorList.hbs'}}
+                        {{> 'ew.WeaponList'}}
+                        {{> 'ew.ArmorList'}}
                     </div>
                     
                 </div>
@@ -77,12 +77,12 @@
             <div class="ewhen flexcol">
                 <div class="ewhen flexrow">
                      <div class="ewhen flex-item">
-                    {{> 'systems/ewhen/templates/partials/EquipmentList.hbs'}}
+                    {{> 'ew.EquipmentList'}}
                     </div>
                 </div>
                 <div class="ewhen flexrow">
                     <div class="ewhen flex-item">
-                    {{#unless (or isTough isRabble)}} {{> 'systems/ewhen/templates/partials/PowerList.hbs'}} {{/unless}}
+                    {{#unless (or isTough isRabble)}} {{> 'ew.PowerList'}} {{/unless}}
                     </div>
                 </div>
             </div>

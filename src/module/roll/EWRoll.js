@@ -9,6 +9,7 @@
 import { EWMessageHelper } from '../interaction/EWMessageHelper.js';
 
 import { getDiceModel } from '../diceModels.js';
+import { SYSTEM_ID } from '../systemId.js';
 
 export class EWRoll {
 
@@ -55,7 +56,7 @@ export class EWRoll {
   compileRollInfo() {
     let cVal = 0;
     let baseDiff = 0;
-    const settings = game.settings.get('ewhen', 'allSettings');
+    const settings = game.settings.get(SYSTEM_ID, 'allSettings');
 
 
     const attr = this.html.find('#pattr').val().toLowerCase();

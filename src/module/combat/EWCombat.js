@@ -1,5 +1,6 @@
 /* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */
 import { getDiceModel } from '../diceModels.js';
+import { SYSTEM_ID } from '../systemId.js';
 
 export class EWCombat extends Combat {
 
@@ -13,7 +14,7 @@ export class EWCombat extends Combat {
 
   startCombat() {
     // let updateDiffs = new Array();
-    if(game.settings.get('ewhen', 'allSettings').priority) {
+    if(game.settings.get(SYSTEM_ID, 'allSettings').priority) {
       this.combatants.forEach(combatant => {
         this.convertInitiative(combatant)
           .then((result) => {
@@ -44,7 +45,7 @@ export class EWCombat extends Combat {
 
   rollAll() {
 
-    if (game.settings.get('ewhen','allSettings').priority) {
+    if (game.settings.get(SYSTEM_ID,'allSettings').priority) {
       return;
     }
 
@@ -56,7 +57,7 @@ export class EWCombat extends Combat {
      */
 
   rollNPC() {
-    if (game.settings.get('ewhen','allSettings').priority) {
+    if (game.settings.get(SYSTEM_ID,'allSettings').priority) {
       return;
     }
 
@@ -72,12 +73,12 @@ export class EWCombat extends Combat {
       const actor = this.combatants.get(ids[0]).token.actor;
       const isPC = (!actor.system.isRival && !actor.system.isRabble && !actor.system.isTough) ? true : false;
       if(isPC){
-        const initAttribute = game.settings.get('ewhen', 'allSettings').initAttribute;
-        const initCombat = game.settings.get('ewhen', 'allSettings').initCombat;
+        const initAttribute = game.settings.get(SYSTEM_ID, 'allSettings').initAttribute;
+        const initCombat = game.settings.get(SYSTEM_ID, 'allSettings').initCombat;
         // eslint-disable-next-line no-undef -- #11
         let initFormula = `${diceModel.numberOfDice + diceModel.baseDie}kh${diceModel.numberOfDice} + ${initAttribute} + ${initCombat}`;
 
-        if(game.settings.get('ewhen', 'allSettings').singleDieInit) {
+        if(game.settings.get(SYSTEM_ID, 'allSettings').singleDieInit) {
           initFormula = `1d6 + ${initAttribute} + ${initCombat}`;
         }
 
@@ -95,7 +96,7 @@ export class EWCombat extends Combat {
      */
   nextRound(){
     super.nextRound();
-    if(!game.settings.get('ewhen', 'allSettings').rerollPerRound) { return; }
+    if(!game.settings.get(SYSTEM_ID, 'allSettings').rerollPerRound) { return; }
     const rrlist = new Array();
 
     const diceModel = getDiceModel(game);
@@ -104,7 +105,7 @@ export class EWCombat extends Combat {
     // console.warn("DiceModel: ", diceModel);
 
 
-    if(game.settings.get('ewhen', 'allSettings').priority) {
+    if(game.settings.get(SYSTEM_ID, 'allSettings').priority) {
       this.combatants.forEach(combatant => {
         this.convertInitiative(combatant)
           .then((result) => {
@@ -123,8 +124,8 @@ export class EWCombat extends Combat {
     } else {
       // example @combat_attributes.melee.rank, main_attributes.strength.rank; 0 is none selected
       // need to be split apart to parse the
-      const initAttribute = game.settings.get('ewhen', 'allSettings').initAttribute;
-      const initCombat = game.settings.get('ewhen', 'allSettings').initCombat;
+      const initAttribute = game.settings.get(SYSTEM_ID, 'allSettings').initAttribute;
+      const initCombat = game.settings.get(SYSTEM_ID, 'allSettings').initCombat;
 
       for (const c of this.combatants) {
         rrlist.push(c.id);
@@ -136,7 +137,7 @@ export class EWCombat extends Combat {
 
       let initFormula = `${diceModel.numberOfDice + diceModel.baseDie}kh${diceModel.numberOfDice} + ${initAttribute} + ${initCombat}`;
 
-      if(game.settings.get('ewhen', 'allSettings').singleDieInit) {
+      if(game.settings.get(SYSTEM_ID, 'allSettings').singleDieInit) {
         initFormula = `1d6 + ${initAttribute} + ${initCombat}`;
       }
       // console.warn("RRlist and initformula: ", rrlist, initFormula);
@@ -151,7 +152,7 @@ export class EWCombat extends Combat {
      */
   async convertInitiative(com, _init) {
 
-    if(game.settings.get('ewhen', 'allSettings').priority === false) { return; }
+    if(game.settings.get(SYSTEM_ID, 'allSettings').priority === false) { return; }
 
     const diceModel = getDiceModel(game);
     // console.warn("DiceModel: ", diceModel);
@@ -164,8 +165,8 @@ export class EWCombat extends Combat {
 
     // console.warn("Actor from Combatant Information: ", actor);
     // get initiative expression mods
-    const initAttribute = game.settings.get('ewhen', 'allSettings').initAttribute;
-    const initCombat = game.settings.get('ewhen', 'allSettings').initCombat;
+    const initAttribute = game.settings.get(SYSTEM_ID, 'allSettings').initAttribute;
+    const initCombat = game.settings.get(SYSTEM_ID, 'allSettings').initCombat;
 
     // couple dummy variables for building the initiative expression below
     let iaVal = 0;
@@ -198,7 +199,7 @@ export class EWCombat extends Combat {
 
     const actorInitMods = actor.system.priority_roll.bd + actor.system.priority_roll.pd + actor.system.priority_roll.miscMod;
     let initExpr = `${(actorInitMods + diceModel.numberOfDice) + diceModel.baseDie}kh${diceModel.numberOfDice} + ${iaVal} + ${icVal}`;
-    if(game.settings.get('ewhen', 'allSettings').singleDieInit) {
+    if(game.settings.get(SYSTEM_ID, 'allSettings').singleDieInit) {
       initExpr = `1d6 + ${iaVal} + ${icVal}`;
     }
     //console.warn("Init Expression: ", initExpr);

@@ -1,3 +1,5 @@
+import { SYSTEM_ID, templatePath } from '../systemId.js';
+
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 export class EWSettingsDialog extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -23,22 +25,22 @@ export class EWSettingsDialog extends HandlebarsApplicationMixin(ApplicationV2) 
 
   static PARTS = {
     header: {
-      template: 'systems/ewhen/templates/menus/header.hbs'
+      template: templatePath('menus/header.hbs')
     },
     tabs:{
-      template: 'systems/ewhen/templates/menus/tabs.hbs'
+      template: templatePath('menus/tabs.hbs')
     },
     general: {
-      template: 'systems/ewhen/templates/menus/general.hbs'
+      template: templatePath('menus/general.hbs')
     },
     initsettings: {
-      template:'systems/ewhen/templates/menus/initsettings.hbs'
+      template:templatePath('menus/initsettings.hbs')
     },
     trackers: {
-      template:'systems/ewhen/templates/menus/trackers.hbs'
+      template:templatePath('menus/trackers.hbs')
     },
     custname: {
-      template:'systems/ewhen/templates/menus/custname.hbs'
+      template:templatePath('menus/custname.hbs')
     },
     footer: {
       template: 'templates/generic/form-footer.hbs'
@@ -177,7 +179,7 @@ export class EWSettingsDialog extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     console.log('New Settings object: ', newSettings);
-    game.settings.set('ewhen', 'allSettings', newSettings);
+    game.settings.set(SYSTEM_ID, 'allSettings', newSettings);
 
 
 
@@ -192,7 +194,7 @@ export class EWSettingsDialog extends HandlebarsApplicationMixin(ApplicationV2) 
 
     EWSettingsDialog.updateSettings(null, null, this._getDefaultSettings());
     this._rerenderMe();
-    // game.settings.set("ewhen", "allSettings", this._getDefaultSettings());
+    // game.settings.set(SYSTEM_ID, "allSettings", this._getDefaultSettings());
 
   }
 
@@ -202,7 +204,7 @@ export class EWSettingsDialog extends HandlebarsApplicationMixin(ApplicationV2) 
 
   // retrieve current values of settings
   _getCurrentSettings(){
-    return game.settings.get('ewhen', 'allSettings');
+    return game.settings.get(SYSTEM_ID, 'allSettings');
   }
 
   _getDefaultSettings(){

@@ -1,5 +1,7 @@
+import { SYSTEM_ID } from './systemId.js';
+
 export function getDiceModel (game) {
-  const diceType = game.settings.get('ewhen', 'allSettings').diceType;
+  const diceType = game.settings.get(SYSTEM_ID, 'allSettings').diceType;
   return DICE_MODELS[diceType] || DEFAULT_DICE_MODEL;
 }
 

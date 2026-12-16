@@ -2,6 +2,7 @@
 import { EWRoll } from '../roll/EWRoll.js';
 import { EWDialogHelper } from '../interaction/EWDialogHelper.js';
 import { getDiceModel } from '../diceModels.js';
+import { SYSTEM_ID, templatePath } from '../systemId.js';
 
 export class EWActor extends Actor {
 
@@ -60,8 +61,8 @@ export class EWActor extends Actor {
     }
 
     if (data.isRabble) {
-      foundry.utils.setProperty(actorData, 'resources.lifeblood.max', game.settings.get('ewhen', 'allSettings').rabbleStrength);
-      foundry.utils.setProperty(actorData, 'resources.resolve.max', game.settings.get('ewhen', 'allSettings').rabbleStrength);
+      foundry.utils.setProperty(actorData, 'resources.lifeblood.max', game.settings.get(SYSTEM_ID, 'allSettings').rabbleStrength);
+      foundry.utils.setProperty(actorData, 'resources.resolve.max', game.settings.get(SYSTEM_ID, 'allSettings').rabbleStrength);
     }
 
     if (data.isTough) {
@@ -108,7 +109,7 @@ export class EWActor extends Actor {
     let baseDie = diceModel.baseDie;
 
     // If using H+I or BoL compatible initiative - uses just a single D6
-    if(game.settings.get('ewhen', 'allSettings').singleDieInit) {
+    if(game.settings.get(SYSTEM_ID, 'allSettings').singleDieInit) {
       numberOfDice = 1;
       baseDie = 'd6';
     }
@@ -137,18 +138,18 @@ export class EWActor extends Actor {
     const car = this.items.filter(function(item) {return item.type == 'career';});
 
     const priSelect = {
-      'strength':game.settings.get('ewhen','allSettings').strName,
-      'agility':game.settings.get('ewhen', 'allSettings').agiName,
-      'mind':game.settings.get('ewhen', 'allSettings').minName,
-      'appeal':game.settings.get('ewhen', 'allSettings').appName
+      'strength':game.settings.get(SYSTEM_ID,'allSettings').strName,
+      'agility':game.settings.get(SYSTEM_ID, 'allSettings').agiName,
+      'mind':game.settings.get(SYSTEM_ID, 'allSettings').minName,
+      'appeal':game.settings.get(SYSTEM_ID, 'allSettings').appName
     };
 
     const comSelect = {
       'none':'-',
-      'melee':game.settings.get('ewhen','allSettings').melName,
-      'ranged':game.settings.get('ewhen','allSettings').ranName,
-      'defense':game.settings.get('ewhen', 'allSettings').defName,
-      'initiative':game.settings.get('ewhen','allSettings').iniName
+      'melee':game.settings.get(SYSTEM_ID,'allSettings').melName,
+      'ranged':game.settings.get(SYSTEM_ID,'allSettings').ranName,
+      'defense':game.settings.get(SYSTEM_ID, 'allSettings').defName,
+      'initiative':game.settings.get(SYSTEM_ID,'allSettings').iniName
     };
 
     console.log('Primary Attributes constant: ', pri);
@@ -304,18 +305,18 @@ export class EWActor extends Actor {
     const cr = foundry.utils.duplicate(this.items.filter(function(item) {return item.type == 'career';}));
 
     const priSelect = {
-      'strength':game.settings.get('ewhen','allSettings').strName,
-      'agility':game.settings.get('ewhen', 'allSettings').agiName,
-      'mind':game.settings.get('ewhen', 'allSettings').minName,
-      'appeal':game.settings.get('ewhen', 'allSettings').appName
+      'strength':game.settings.get(SYSTEM_ID,'allSettings').strName,
+      'agility':game.settings.get(SYSTEM_ID, 'allSettings').agiName,
+      'mind':game.settings.get(SYSTEM_ID, 'allSettings').minName,
+      'appeal':game.settings.get(SYSTEM_ID, 'allSettings').appName
     };
 
     const comSelect = {
       'none':'-',
-      'melee':game.settings.get('ewhen','allSettings').melName,
-      'ranged':game.settings.get('ewhen','allSettings').ranName,
-      'defense':game.settings.get('ewhen', 'allSettings').defName,
-      'initiative':game.settings.get('ewhen','allSettings').iniName
+      'melee':game.settings.get(SYSTEM_ID,'allSettings').melName,
+      'ranged':game.settings.get(SYSTEM_ID,'allSettings').ranName,
+      'defense':game.settings.get(SYSTEM_ID, 'allSettings').defName,
+      'initiative':game.settings.get(SYSTEM_ID,'allSettings').iniName
     };
 
     let item;
@@ -363,18 +364,18 @@ export class EWActor extends Actor {
     const ca = foundry.utils.duplicate(this.system.combat_attributes);
 
     const priSelect = {
-      'strength':game.settings.get('ewhen','allSettings').strName,
-      'agility':game.settings.get('ewhen', 'allSettings').agiName,
-      'mind':game.settings.get('ewhen', 'allSettings').minName,
-      'appeal':game.settings.get('ewhen', 'allSettings').appName
+      'strength':game.settings.get(SYSTEM_ID,'allSettings').strName,
+      'agility':game.settings.get(SYSTEM_ID, 'allSettings').agiName,
+      'mind':game.settings.get(SYSTEM_ID, 'allSettings').minName,
+      'appeal':game.settings.get(SYSTEM_ID, 'allSettings').appName
     };
 
     const comSelect = {
       'none':'-',
-      'melee':game.settings.get('ewhen','allSettings').melName,
-      'ranged':game.settings.get('ewhen','allSettings').ranName,
-      'defense':game.settings.get('ewhen', 'allSettings').defName,
-      'initiative':game.settings.get('ewhen','allSettings').iniName
+      'melee':game.settings.get(SYSTEM_ID,'allSettings').melName,
+      'ranged':game.settings.get(SYSTEM_ID,'allSettings').ranName,
+      'defense':game.settings.get(SYSTEM_ID, 'allSettings').defName,
+      'initiative':game.settings.get(SYSTEM_ID,'allSettings').iniName
     };
 
     const dialogData = {
@@ -529,7 +530,7 @@ export class EWActor extends Actor {
       actor:this.name
     };
 
-    renderTemplate('systems/ewhen/templates/roll/EWHeroPoint.hbs', chatData).then((msg)=>{
+    renderTemplate(templatePath('roll/EWHeroPoint.hbs'), chatData).then((msg)=>{
       ChatMessage.create({
         user: game.user._id,
         type:CONST.CHAT_MESSAGE_STYLES.ROLL,
