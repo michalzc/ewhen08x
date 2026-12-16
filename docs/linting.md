@@ -47,8 +47,8 @@ Every `eslint-disable` comment states why, after `--`: a reason or an issue refe
 (`reportUnusedDisableDirectives`), so a suppression goes away once its cause is fixed.
 
 - **Legacy `eqeqeq`.** The six source files that had loose comparisons before linting was added start with
-  `/* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */`. Changing `==` to `===` can change
-  behavior, and it can't be checked until the system runs on Foundry v14. New files are held to `eqeqeq`.
+  `/* eslint-disable eqeqeq -- legacy loose comparisons, #29 */`. Changing `==` to `===` can change behavior, so #29
+  replaces them with a check in Foundry. New files are held to `eqeqeq`.
 - **Known bugs.** Undeclared variables that are real bugs are suppressed per line with the issue number
   (`eslint-disable-next-line no-undef -- #9`). Remove the suppression together with the fix.
 - **Templates.** A per-line `<!-- eslint-disable-next-line ... -->` is acceptable only where a Handlebars block splits

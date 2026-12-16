@@ -13,7 +13,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Comment on an issue**: `gh issue comment <number> --body "..."`
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
-- **Link a PR to its issues**: the PR body carries one `Closes #<n>` line for every issue the PR delivers, so merging into `master` closes them. A PR that only partly delivers an issue says `Part of #<n>` instead. Without these lines delivered issues stay open and get picked up again.
+- **Link a PR to its issues**: the PR body carries one `Closes #<n>` line for every issue the PR delivers, so merging into `master` closes them. A PR that only partly delivers an issue says `Part of #<n>` instead. Without these lines delivered issues stay open and get picked up again. GitHub fills the body of a single-commit PR from that commit's message, so write the commit that completes an issue as its PR body: `Closes #<n>`, plus any report the issue's acceptance criteria ask the PR to contain.
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 

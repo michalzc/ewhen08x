@@ -1,4 +1,4 @@
-/* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */
+/* eslint-disable eqeqeq -- legacy loose comparisons, #29 */
 import { getDiceModel } from '../diceModels.js';
 import { SYSTEM_ID } from '../systemId.js';
 

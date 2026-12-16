@@ -1,4 +1,4 @@
-/* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */
+/* eslint-disable eqeqeq -- legacy loose comparisons, #29 */
 import { EWDialogHelper } from '../../interaction/EWDialogHelper.js';
 import { SYSTEM_ID, templatePath } from '../../systemId.js';
 

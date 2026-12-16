@@ -1,4 +1,4 @@
-/* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */
+/* eslint-disable eqeqeq -- legacy loose comparisons, #29 */
 /**
 * Not sure whether this should ultimately extend Roll,
 * or stand alone. It *uses* Roll, but I could extend it and

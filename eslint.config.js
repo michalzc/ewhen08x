@@ -47,7 +47,7 @@ export default [
         ui: 'readonly',
         CONFIG: 'readonly',
         CONST: 'readonly',
-        // Legacy (pre-v13) globals, until the v14 port moves them under `foundry.*`.
+        // Legacy (pre-v13) globals, until #24 moves them under `foundry.*`.
         Actor: 'readonly',
         Item: 'readonly',
         Actors: 'readonly',
@@ -62,6 +62,24 @@ export default [
         $: 'readonly',
         renderTemplate: 'readonly',
         loadTemplates: 'readonly',
+      },
+    },
+  },
+  {
+    // Scripts the agent evaluates in the Foundry page (the run-foundry skill).
+    files: ['.claude/skills/**/*.js'],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        Hooks: 'readonly',
+        foundry: 'readonly',
+        game: 'readonly',
+        ui: 'readonly',
+        CONFIG: 'readonly',
+        Actor: 'readonly',
+        Scene: 'readonly',
+        Combat: 'readonly',
+        ChatMessage: 'readonly',
       },
     },
   },
