@@ -319,6 +319,7 @@
     "EW.SETTINGS.MENU.defaultAttNames":"Default Name",
     "EW.SETTINGS.MENU.customName": "Custom Name",
     "EW.SETTINGS.MENU.defaultGameTermNames":"Other Terms",
+    "EW.SETTINGS.migratedFromEverywhen": "Everywhen NG copied the system settings of this world from the original Everywhen system.",
 
     "EW.difficulty.very_easy": "Very Easy (+2)",
     "EW.difficulty.easy": "Easy (+1)",

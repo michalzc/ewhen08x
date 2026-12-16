@@ -22,7 +22,7 @@
         extraPackages = [ pkgs.gh ];
         development = {
           packageType = "system";
-          packageId = "ewhen";
+          packageId = "ewhen-ng";
           worldId = "ewhen-dev";
           worldTitle = "Everywhen Development";
           debugPort = 9223;

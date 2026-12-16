@@ -1,8 +1,8 @@
 {
-  "id": "ewhen",
-  "title": "Everywhen",
-  "description": "Everywhen RPG System (Unofficial)",
-  "version": "1.1.2",
+  "id": "ewhen-ng",
+  "title": "Everywhen NG",
+  "description": "Everywhen NG: an unofficial fork of the Everywhen system for Foundry VTT",
+  "version": "2.0.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.371"
@@ -11,6 +11,10 @@
     {
       "name": "Chris Clouser",
       "discord": "Cannyjack"
+    },
+    {
+      "name": "Michał Zając",
+      "url": "https://github.com/michalzc"
     }
   ],
   "esmodules": [
@@ -39,7 +43,7 @@
   "initiative": "@priority_roll.expression + @main_attributes.mind.rank + @combat_attributes.initiative.rank",
   "primaryTokenAttribute": "resources.lifeblood",
   "secondaryTokenAttribute": "resources.resolve",
-  "url": "https://github.com/waryjack/ewhen08x",
-  "manifest": "https://github.com/waryjack/ewhen08x/releases/latest/download/system.json",
-  "download": "https://github.com/waryjack/ewhen08x/releases/latest/download/ewhen-master.zip"
+  "url": "https://github.com/michalzc/ewhen08x",
+  "manifest": "https://github.com/michalzc/ewhen08x/releases/latest/download/system.json",
+  "download": "https://github.com/michalzc/ewhen08x/releases/latest/download/ewhen-ng.zip"
 }

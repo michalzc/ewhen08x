@@ -1,3 +1,5 @@
+import { templatePath } from './systemId.js';
+
 export const EW = {
 
   main_attributes: {
@@ -139,17 +141,17 @@ export const EW = {
     heroic: 'EW.difficulty.heroic'
   },
   MESSAGE_TYPE: {
-    TASK: 'systems/ewhen/templates/roll/EWRollMessage.hbs',
-    DAMAGE: 'systems/ewhen/templates/roll/EWDamageMessage.hbs',
-    ARMOR: 'systems/ewhen/templates/roll/EWArmorMessage.hbs',
-    HEROPOINT: 'systems/ewhen/templates/roll/EWHeroPoint.hbs'
+    TASK: templatePath('roll/EWRollMessage.hbs'),
+    DAMAGE: templatePath('roll/EWDamageMessage.hbs'),
+    ARMOR: templatePath('roll/EWArmorMessage.hbs'),
+    HEROPOINT: templatePath('roll/EWHeroPoint.hbs')
   },
   DIALOG_TYPE: {
-    TASK: 'systems/ewhen/templates/roll/EWBasicRoll.hbs',
-    DAMAGE: 'systems/ewhen/templates/roll/EWDamageRoll.hbs',
-    ARMOR: 'systems/ewhen/templates/roll/EWArmorRoll.hbs',
-    RESOURCE_UPDATE: 'systems/ewhen/templates/actor/EWAdjustResource.hbs',
-    VEHICLE_RESOURCE_UPDATE: 'systems/ewhen/templates/actor/EWAdjustVehicleResource.hbs'
+    TASK: templatePath('roll/EWBasicRoll.hbs'),
+    DAMAGE: templatePath('roll/EWDamageRoll.hbs'),
+    ARMOR: templatePath('roll/EWArmorRoll.hbs'),
+    RESOURCE_UPDATE: templatePath('actor/EWAdjustResource.hbs'),
+    VEHICLE_RESOURCE_UPDATE: templatePath('actor/EWAdjustVehicleResource.hbs')
   }
 
 };

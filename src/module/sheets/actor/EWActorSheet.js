@@ -1,11 +1,11 @@
 /* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */
 import { EWDialogHelper } from '../../interaction/EWDialogHelper.js';
+import { SYSTEM_ID, templatePath } from '../../systemId.js';
 
 export default class EWActorSheet extends ActorSheet {
 
   get template() {
-    const path = 'systems/ewhen/templates/actor/';
-    return `${path}${this.actor.type}sheet.hbs`;
+    return templatePath(`actor/${this.actor.type}sheet.hbs`);
   }
 
   /**
@@ -41,7 +41,7 @@ export default class EWActorSheet extends ActorSheet {
     data.traits = ownedItems.filter(function(item) {return item.type == 'trait';});
     //// console.warn("data.traits: ", data.traits);
 
-    data.gameSettings = game.settings.get('ewhen', 'allSettings');
+    data.gameSettings = game.settings.get(SYSTEM_ID, 'allSettings');
     console.log('Game Settings: ', data.gameSettings);
     if (this.actor.type == 'character') {
       data.careers = ownedItems.filter(function(item) {return item.type == 'career';});
@@ -256,7 +256,7 @@ export default class EWActorSheet extends ActorSheet {
     let isCombat = false;
     const element = event.currentTarget;
     const attribute = element.dataset.attribute;
-    const settings = game.settings.get('ewhen','allSettings');
+    const settings = game.settings.get(SYSTEM_ID,'allSettings');
 
 
     let maPicked;

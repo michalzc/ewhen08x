@@ -281,6 +281,7 @@
     "EW.SETTINGS.defNameDesc": "Nom personnalisé pour la Défense",
     "EW.SETTINGS.iniName": "Initiative",
     "EW.SETTINGS.iniNameDesc": "Nom personnalisé pour l'Initiative",
+    "EW.SETTINGS.migratedFromEverywhen": "Everywhen NG a copié les paramètres système de ce monde depuis le système Everywhen d'origine.",
 
     "EW.difficulty.very_easy": "Très facile (+2)",
     "EW.difficulty.easy": "Facile (+1)",

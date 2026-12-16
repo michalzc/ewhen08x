@@ -10,6 +10,7 @@ import { EW } from '../src/module/config.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const TEMPLATES = join(ROOT, 'public/templates');
+const SYSTEM_FOLDER = `systems/${JSON.parse(await readFile(join(ROOT, 'src/system.json'), 'utf8')).id}/`;
 
 // EWRoll parses the submitted dialog HTML: each compile method reads one dialog type.
 const ROLL_DIALOGS = { compileRollInfo: 'TASK', compileDamageRollInfo: 'DAMAGE' };
@@ -24,7 +25,8 @@ const markup = text => text
   .replace(/\{\{!--[\s\S]*?--\}\}/g, '')
   .replace(/\{\{[\s\S]*?\}\}/g, ' ');
 
-const template = async path => markup(await readFile(join(ROOT, 'public', path.replace(/^systems\/ewhen\//, '')), 'utf8'));
+// Foundry serves the system's folder at `systems/<id>/`; its files come from `public/`.
+const template = async path => markup(await readFile(join(ROOT, 'public', path.startsWith(SYSTEM_FOLDER) ? path.slice(SYSTEM_FOLDER.length) : path), 'utf8'));
 
 // Simple `#id` and `.class` selectors passed to jQuery lookups, and `dataset.x` reads.
 function lookups(code) {

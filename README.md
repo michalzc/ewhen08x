@@ -1,6 +1,8 @@
-# Everywhen (Unofficial) Foundry VTT system
+# Everywhen NG (Unofficial) Foundry VTT system
 
-This is an unofficial Foundry VTT system for the *Everywhen* RPG from Filigree Forge, based on *Barbarians of Lemuria* written by Simon Washbourne.
+Everywhen NG is an unofficial fork of the [Everywhen system](https://github.com/waryjack/ewhen08x) for Foundry VTT, written by Chris Clouser. Like the original, it is a system for the *Everywhen* RPG from Filigree Forge, based on *Barbarians of Lemuria* written by Simon Washbourne.
+
+Everywhen NG is a separate Foundry system with its own id, `ewhen-ng`. It installs into its own folder next to the original Everywhen system (`ewhen`), so you can have both installed, and updating or installing one never replaces the other.
 
 The system takes a low-automation approach, with the focus on a character sheet to manage the basics, the unique initiative and damage tracking, and dice rolling. Targeting and automatic damage stuff is not currently implemented (may be a future wishlist item).
 
@@ -8,6 +10,34 @@ The system takes a low-automation approach, with the focus on a character sheet 
 
 * Thanks to *johannes* for contributions, major features, and bugfixes! 
 * Thanks to *Gyaile* for the French translation files!
+
+# Installing
+
+Everywhen NG is not listed in Foundry's package browser. To install it, open **Game Systems** on Foundry's setup screen, choose **Install System**, and paste this manifest URL:
+
+```
+https://github.com/michalzc/ewhen08x/releases/latest/download/system.json
+```
+
+**Update** on the setup screen then fetches new Everywhen NG releases from this repository.
+
+# Moving a world from Everywhen
+
+A world records the system it runs on, and a system cannot change that from inside the world, so moving a world from the original Everywhen system (`ewhen`) to Everywhen NG (`ewhen-ng`) takes a few manual steps:
+
+1. **Back up the world.** Copy the world's folder, `Data/worlds/<world-id>/` in your Foundry user data folder, somewhere safe. This is how you go back if something goes wrong.
+2. Install Everywhen NG (see [Installing](#installing)).
+3. Shut Foundry down, so it does not overwrite the file you are about to edit.
+4. Open `Data/worlds/<world-id>/world.json` in a text editor and change `"system": "ewhen"` to `"system": "ewhen-ng"`.
+5. In the same file, the `packs` list holds the world's compendium packs. Change `"system": "ewhen"` to `"system": "ewhen-ng"` in every pack that has it, or those actor and item compendiums disappear from the world after the move.
+6. Start Foundry and open the world as a Gamemaster. Everywhen NG copies the world's system settings (dice type, initiative and priority options, resource tracks, custom names) from Everywhen and shows a notice when it does. This happens once: later changes you make in Everywhen NG are kept.
+
+Heroes, rivals, toughs, rabble and vehicles, and all their items, carry over unchanged.
+
+Notes:
+
+* Actors and items whose sheet was picked by hand (in the sheet's configuration) open with the default Everywhen NG sheet.
+* The world keeps the original Everywhen settings record. To switch the world back, set `system` to `ewhen` again in `world.json` and in its packs; the original system finds its settings as they were before the move.
 
 # Using the System
 

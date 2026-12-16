@@ -1,6 +1,8 @@
 import { EWSettingsDialog
 
 } from './menus/SettingsMenu.mjs';
+import { SYSTEM_ID } from './systemId.js';
+
 export const registerSettings = function() {
 
   // Register initiative model
@@ -30,7 +32,7 @@ export const registerSettings = function() {
         }
     }); */
 
-  game.settings.registerMenu('ewhen', 'ewhenSettingsMenu', {
+  game.settings.registerMenu(SYSTEM_ID, 'ewhenSettingsMenu', {
     name: 'EW.SETTINGS.MENU.menuname',
     label: 'EW.SETTINGS.MENU.menulabel',
     hint: 'EW.SETTINGS.MENU.menuhint',
@@ -39,7 +41,7 @@ export const registerSettings = function() {
     restricted:true
   });
 
-  game.settings.register('ewhen','allSettings',{
+  game.settings.register(SYSTEM_ID,'allSettings',{
     scope:'world',
     config:false,
     type: Object,
