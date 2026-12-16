@@ -581,8 +581,7 @@ export class EWActor extends Actor {
      * @param {Boolean} equip - if true, the item is being equipped; if false, it's being removed
      */
 
-  // eslint-disable-next-line no-unused-vars -- #10
-  equipItem(item, equip) {
+  equipItem(item, _equip) {
     const ma = ['strength', 'agility', 'mind', 'appeal'];
     const ca = ['melee', 'ranged', 'defense', 'initiative'];
 
