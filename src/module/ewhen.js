@@ -220,12 +220,16 @@ Hooks.once('ready', async () => {
  * Todo - consolidate and move to method(s) in EWActor?
  */
 
-Hooks.on('updateItem', function(actor, item, changed){
+Hooks.on('updateItem', function(item, changed, _options, userId){
+
+  // The hook runs on every client: only the one that made the change updates the actor.
+  const actor = item.parent;
+  if (userId !== game.user.id || !actor) { return; }
 
   const ma = ['strength', 'agility', 'mind', 'appeal'];
   const ca = ['melee', 'ranged', 'defense', 'initiative'];
 
-  if(item.type == 'armor' && ('equipped' in changed.data)) {
+  if(item.type == 'armor' && foundry.utils.hasProperty(changed, 'system.equipped')) {
 
     const armData = item.system;
     const actorData = foundry.utils.duplicate(actor.system);
@@ -287,8 +291,11 @@ Hooks.on('updateItem', function(actor, item, changed){
 
 // the item actually vanishes from the inventory
 
-Hooks.on('deleteItem', function(actor, item){
+Hooks.on('deleteItem', function(item, _options, userId){
 
+  // The hook runs on every client: only the one that deleted the item updates the actor.
+  const actor = item.parent;
+  if (userId !== game.user.id || !actor) { return; }
 
   const ma = ['strength', 'agility', 'mind', 'appeal'];
   const ca = ['melee', 'ranged', 'defense', 'initiative'];

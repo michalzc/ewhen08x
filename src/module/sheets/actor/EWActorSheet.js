@@ -370,7 +370,7 @@ export default class EWActorSheet extends ActorSheet {
     const itemData  = {
       name: game.i18n.localize(locString),
       type: element.dataset.type,
-      data: {
+      system: {
         type: subtype
       }
     };
