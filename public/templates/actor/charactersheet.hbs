@@ -2,15 +2,15 @@
 <form class="{{cssClass}}" autocomplete="off">
     <header class="ewhen sheethead">
         <div class="ewhen header-flexitem">
-        <img class="profile-img" style="min-width:64px !important; min-height:64px !important" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" height="64" width="64"/>
+        <img class="profile-img" style="min-width:64px !important; min-height:64px !important" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" alt="{{actor.name}}" height="64" width="64">
         </div>
         <div class="ewhen header-flexitem name-block">
             <div class="charname">
-                <input class="ewhen charname" style="width:50%; vertical-align:top; background:lightgray;" name="name" type="text" value="{{actor.name}}" placeholder="Name"/>
+                <input class="ewhen charname" style="width:50%; vertical-align:top; background:lightgray;" name="name" type="text" value="{{actor.name}}" placeholder="Name">
                 <div class="form-group" style="float:right; color:white;">
-                <input class="npc-boxes" data-minor-type="rival" id="minorNpc" name="system.isRival" type="checkbox" {{checked isRival}} /><label for="isRival">Rival</label>
-                <input class="npc-boxes" data-minor-type="tough" id="minorNpc" name="system.isTough" type="checkbox" {{checked isTough}} /><label for="isTough">Tough</label>
-                <input class="npc-boxes" data-minor-type="rabble" id="minorNpc" name="system.isRabble" type="checkbox" {{checked isRabble}} /><label for="isRabble">Rabble</label>
+                <input class="npc-boxes" data-minor-type="rival" id="isRival" name="system.isRival" type="checkbox" {{checked isRival}} ><label for="isRival">Rival</label>
+                <input class="npc-boxes" data-minor-type="tough" id="isTough" name="system.isTough" type="checkbox" {{checked isTough}} ><label for="isTough">Tough</label>
+                <input class="npc-boxes" data-minor-type="rabble" id="isRabble" name="system.isRabble" type="checkbox" {{checked isRabble}} ><label for="isRabble">Rabble</label>
                 </div>
             </div>
 
@@ -18,13 +18,13 @@
                     {{#unless (or isRabble isTough)}}
 					<tr>
 					  <td style="border-left:2px">
-                           {{proper gameSettings.heroName}} <input style="background:black;margin-right:8px;" class="ewhen statfield" type="text" name="system.resources.hero_points" value="{{resources.hero_points}}" data-dtype="Number"/>
+                           {{proper gameSettings.heroName}} <input style="background:black;margin-right:8px;" class="ewhen statfield" type="text" name="system.resources.hero_points" value="{{resources.hero_points}}" data-dtype="Number">
 
-                             {{#if (setting "useArcana")}}{{proper gameSettings.arcanaName}} <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.resources.arcana_points" value="{{resources.arcana_points}}" data-dtype="Number"/>{{/if}}
-                              {{#if (setting "useFaith")}}{{proper gameSettings.faithName}} <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.resources.faith_points" value="{{resources.faith_points}}" data-dtype="Number"/>{{/if}}
-                            {{#if (setting "usePsionics")}}{{proper gameSettings.psionicsName}} <input style="background:black;" class="ewhen statfield" type="text" name="system.resources.psi_points" value="{{resources.psi_points}}" data-dtype="Number"/>{{/if}}
-                             {{#if (setting "useCredit")}}{{proper gameSettings.creditName}} <input style="background:black;" class="ewhen statfield" type="text" name="system.resources.credit_rating" value="{{resources.credit_rating}}" data-dtype="Number"/>{{/if}}
-                             {{#unless (setting "useCredit")}}{{proper gameSettings.currencyName}} <input style="background:black;" class="ewhen money" type="text" name="system.resources.currency" value="{{resources.currency}}" data-dtype="Number"/>{{/unless}}
+                             {{#if (setting "useArcana")}}{{proper gameSettings.arcanaName}} <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.resources.arcana_points" value="{{resources.arcana_points}}" data-dtype="Number">{{/if}}
+                              {{#if (setting "useFaith")}}{{proper gameSettings.faithName}} <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.resources.faith_points" value="{{resources.faith_points}}" data-dtype="Number">{{/if}}
+                            {{#if (setting "usePsionics")}}{{proper gameSettings.psionicsName}} <input style="background:black;" class="ewhen statfield" type="text" name="system.resources.psi_points" value="{{resources.psi_points}}" data-dtype="Number">{{/if}}
+                             {{#if (setting "useCredit")}}{{proper gameSettings.creditName}} <input style="background:black;" class="ewhen statfield" type="text" name="system.resources.credit_rating" value="{{resources.credit_rating}}" data-dtype="Number">{{/if}}
+                             {{#unless (setting "useCredit")}}{{proper gameSettings.currencyName}} <input style="background:black;" class="ewhen money" type="text" name="system.resources.currency" value="{{resources.currency}}" data-dtype="Number">{{/unless}}
                         </td>
 					</tr>
                     {{/unless}}
@@ -101,12 +101,12 @@
                                 {{selectOptions config.sizes selected=size localize=true}}
                          
                             </select>
-                            {{localize "EW.attribute.resource.lifeblood"}} <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.resources.lifeblood.misc_lfb" value="{{resources.lifeblood.misc_lfb}}" data-dtype="Number"/>
-                            {{localize "EW.attribute.resource.resolve"}} <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.resources.resolve.misc_res" value="{{resources.resolve.misc_res}}" data-dtype="Number"/>
-                            {{localize "EW.game_term.armor"}} <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.miscarmor" value="{{miscarmor}}" data-dtype="Number"/>
-                            {{localize "EW.game_term.initbd"}}: <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.priority_roll.bd" value="{{priority_roll.bd}}" data-dtype="Number"/>
-                            {{localize "EW.game_term.initpd"}}: <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.priority_roll.pd" value="{{priority_roll.pd}}" data-dtype="Number"/>
-                             {{localize "EW.game_term.initmod"}}: <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.priority_roll.miscMod" value="{{priority_roll.miscMod}}" data-dtype="Number"/>
+                            {{localize "EW.attribute.resource.lifeblood"}} <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.resources.lifeblood.misc_lfb" value="{{resources.lifeblood.misc_lfb}}" data-dtype="Number">
+                            {{localize "EW.attribute.resource.resolve"}} <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.resources.resolve.misc_res" value="{{resources.resolve.misc_res}}" data-dtype="Number">
+                            {{localize "EW.game_term.armor"}} <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.miscarmor" value="{{miscarmor}}" data-dtype="Number">
+                            {{localize "EW.game_term.initbd"}}: <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.priority_roll.bd" value="{{priority_roll.bd}}" data-dtype="Number">
+                            {{localize "EW.game_term.initpd"}}: <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.priority_roll.pd" value="{{priority_roll.pd}}" data-dtype="Number">
+                             {{localize "EW.game_term.initmod"}}: <input style="background:black; margin-right:8px" class="ewhen statfield" type="text" name="system.priority_roll.miscMod" value="{{priority_roll.miscMod}}" data-dtype="Number">
 
 
                         </td>

@@ -1,7 +1,7 @@
 <section
   class='tab initsettings {{tab.cssClass}}'
-  data-group='settings'
-  data-tab='initsettings'
+  data-group="settings"
+  data-tab="initsettings"
 >
   <h2>Initiative Settings</h2>
   <div class="form-group">
@@ -29,14 +29,13 @@
       <td><select style="width:100%;" name="initAttribute" id="initAttribute">
             {{selectOptions initAttributes selected=current.initAttribute localize=true}}
           </select>
-      </select>
       </td>
     </tr>
      <tr>
       <td>{{localize "Select the Combat Ability that adds to initiative (Everywhen default is Initiative)"}}</td>
       <td><select name="initCombat" id="initCombat">
           {{selectOptions initCombat selected=current.initCombat localize=true}}
-        <select>
+        </select>
       </td>
     </tr>
   </table>

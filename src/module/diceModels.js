@@ -1,6 +1,6 @@
 export function getDiceModel (game) {
-  const diceType = game.settings.get("ewhen", "allSettings").diceType
-  return DICE_MODELS[diceType] || DEFAULT_DICE_MODEL
+  const diceType = game.settings.get('ewhen', 'allSettings').diceType;
+  return DICE_MODELS[diceType] || DEFAULT_DICE_MODEL;
 }
 
 export const DICE_MODELS = {
@@ -32,5 +32,5 @@ export const DICE_MODELS = {
     failure: 4,
     success: 17,
   },
-}
-export const DEFAULT_DICE_MODEL = DICE_MODELS["2d6"]
+};
+export const DEFAULT_DICE_MODEL = DICE_MODELS['2d6'];

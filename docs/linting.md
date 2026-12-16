@@ -1,0 +1,65 @@
+# Linting and tests
+
+`npm run lint` runs the three checks below, and `npm test` runs the build test. CI (`.github/workflows/ci.yml`) runs
+`npm ci`, `npm run lint`, `npm test` and `npm run build` on Node 24, on every pull request to `master` and every push to
+`master`. The configs are copies of flexible-d6's, adapted to this repo; they are not shared through a package, so
+each repo can change its rules on its own.
+
+| Script | Checks | Config |
+| --- | --- | --- |
+| `npm run lint:js` | `**/*.{js,mjs}`: sources, `tools/` and the config files | `eslint.config.js` |
+| `npm run lint:templates` | `{src,public}/**/*.{hbs,handlebars,html}` | `eslint.config.js`, `tools/eslint-handlebars.mjs` |
+| `npm run lint:styles` | `src/**/*.css` | `stylelint.config.js` |
+| `npm run lint:fix` | autofixes JavaScript and templates, then checks styles | |
+| `npm test` | `tools/*.test.mjs` with `node --test` | |
+
+Every lint script runs with `--max-warnings 0`: a warning fails like an error.
+
+## JavaScript rules
+
+- `@eslint/js` recommended rules, including `no-undef` and `no-unused-vars` (arguments and caught errors starting
+  with `_` are allowed to be unused).
+- `eqeqeq` (comparisons with `null` excepted), `no-var`, `prefer-const`, `no-duplicate-imports`.
+- Relative imports must include the file extension (`.js`, `.mjs`, `.css` or `.json`): browsers resolve relative
+  module paths literally.
+- Style: 2-space indent, single quotes, semicolons, a final newline, no trailing spaces.
+- Globals: Node globals for `tools/` and root config files. Browser globals plus the Foundry globals the system uses
+  for `src/`. When code starts using another Foundry global, add it to the list in `eslint.config.js` rather than
+  suppressing `no-undef`.
+
+## Template rules
+
+- `handlebars/valid-syntax`: every template must parse with the Handlebars parser, so a broken `{{#if}}` fails lint
+  instead of failing when the sheet renders.
+- `@html-eslint`: no duplicate attributes, no duplicate ids, required closing tags, `alt` on every `img` (empty for
+  decorative icons next to a visible name), no obsolete tags, double-quoted attributes.
+
+## Style rules
+
+`stylelint-config-standard`. `no-descending-specificity` is off: the legacy stylesheet relies on source order for its
+overrides, and reordering rules would change the cascade. Style rules are relaxed in the config, with a comment saying
+why, and never suppressed inline.
+
+## Suppressions
+
+Every `eslint-disable` comment states why, after `--`: a reason or an issue reference. Unused suppressions are errors
+(`reportUnusedDisableDirectives`), so a suppression goes away once its cause is fixed.
+
+- **Legacy `eqeqeq`.** The six source files that had loose comparisons before linting was added start with
+  `/* eslint-disable eqeqeq -- legacy loose comparisons, fix during v14 port */`. Changing `==` to `===` can change
+  behavior, and it can't be checked until the system runs on Foundry v14. New files are held to `eqeqeq`.
+- **Known bugs.** Undeclared variables that are real bugs are suppressed per line with the issue number
+  (`eslint-disable-next-line no-undef -- #9`). Remove the suppression together with the fix.
+- **Templates.** A per-line `<!-- eslint-disable-next-line ... -->` is acceptable only where a Handlebars block splits
+  an element so that the HTML parser can't follow it. Otherwise fix the markup.
+
+## Build test
+
+`tools/vite-plugin-system-meta.test.mjs` copies the sources into a temporary directory and runs the real `vite build`.
+It checks that the build emits `system.json`, `template.json` and every language file unchanged in content, and that
+malformed source JSON fails the build without emitting it.
+
+## Formatting commits
+
+Mass reformatting goes in a commit of its own, listed in `.git-blame-ignore-revs`. To use it locally:
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` (GitHub's blame view reads it automatically).

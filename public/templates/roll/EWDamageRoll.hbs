@@ -11,7 +11,7 @@
      <div class="ewhen wpn-info">
          <table>
             <tr class=".wpn-dmg-info" data-display="{{localize baseExpr}}" data-formula="{{finalExpr}}">
-                <td id="wimg" style="width:40px;" data-wpn-img="{{wimg}}"><img src="{{wimg}}" height="32" width="32"></td>
+                <td id="wimg" style="width:40px;" data-wpn-img="{{wimg}}"><img src="{{wimg}}" alt="" height="32" width="32"></td>
                 <td id="wname" style="text-align:left"><span style="font-size:1.5em" data-wpn-name="{{wname}}">{{wname}}</span> {{#if (ne range 0)}}<br><span style="font-size:1.1em">(Range {{range}})</span>{{/if}}</td>
                 <td id="dmg" style="text-align:center; font-size:1.5em;">{{localize baseExpr}}
 
@@ -20,7 +20,7 @@
             </tr>
 
          </table>
-         <p>
+         <p></p>
      </div>
      <div class="form-group">
          <table>
@@ -47,13 +47,12 @@
                      </select>
                  </td>
                  <td>
-                    <input id="bonus" type="text" value="0" data-dtype="Number"/>
+                    <input id="bonus" type="text" value="0" data-dtype="Number">
                  </td>
                  <td>
-                     <input id="penalty" type="text" value="0" data-dtype="Number"/>
+                     <input id="penalty" type="text" value="0" data-dtype="Number">
                  </td>
              </tr>
-             <tr>
          </table>
      </div>
  </div>

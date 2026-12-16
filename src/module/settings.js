@@ -1,10 +1,10 @@
 import { EWSettingsDialog
 
- } from "./menus/SettingsMenu.mjs";
+} from './menus/SettingsMenu.mjs';
 export const registerSettings = function() {
 
-    // Register initiative model
-    /* game.settings.register("ewhen", 'initType', {
+  // Register initiative model
+  /* game.settings.register("ewhen", 'initType', {
         name: 'EW.SETTINGS.InitiativeMode',
         hint: 'EW.SETTINGS.InitiativeModeDesc',
         scope: 'world',
@@ -30,55 +30,55 @@ export const registerSettings = function() {
         }
     }); */
 
-    game.settings.registerMenu("ewhen", "ewhenSettingsMenu", {
-        name: "EW.SETTINGS.MENU.menuname",
-        label: "EW.SETTINGS.MENU.menulabel",
-        hint: "EW.SETTINGS.MENU.menuhint",
-        icon: "fas fa-bars",
-        type: EWSettingsDialog,
-        restricted:true
-    });
-    
-    game.settings.register("ewhen","allSettings",{
-        scope:"world",
-        config:false,
-        type: Object,
-        default: {
-            diceType : "2d6",
-            singleDieInit : false,
-            initAttribute : "@main_attributes.strength.rank",
-            initCombat : "@combat_attributes.initiative.rank",
-            priority : true,
-            rerollPerRound : false,
-            meleeLink : "agility",
-            rangedLink : "agility",
-            defenseLink : "agility",
-            useResolve : false,
-            useCritical : true,
-            useArcana : false,
-            useFaith : false,
-            usePsionics : false,
-            useScale : true,
-            useCredit : false,
-            rabbleStrength : 1,
-            strName : "strength", // game.i18n.localize("EW.attribute.main.strength"),
-            agiName : "agility", // game.i18n.localize("EW.attribute.main.agility"),
-            minName : "mind", // game.i18n.localize("EW.attribute.main.mind"),
-            appName : "appeal", // game.i18n.localize("EW.attribute.main.appeal"),
-            melName : "melee", // game.i18n.localize("EW.attribute.combat.melee"),
-            ranName : "ranged", // game.i18n.localize("EW.attribute.combat.ranged"),
-            defName : "defense", // game.i18n.localize("EW.attribute.combat.defense"),
-            iniName : "initiative", // game.i18n.localize("EW.attribute.combat.initiative"),
-            lbdName : "lifeblood", // game.i18n.localize("EW.attribute.resource.lifeblood"),
-            resName : "resolve", // game.i18n.localize("EW.attribute.resource.resolve"),
-            critName : "critical", // game.i18n.localize("EW.attribute.resource.critical"),
-            faithName : "faith", // game.i18n.localize("EW.attribute.resource.faith"),
-            arcanaName : "arcana", // game.i18n.localize("EW.attribute.resource.arcana"),
-            psionicsName : "psionics", // game.i18n.localize("EW.attribute.resource.psionics"),
-            heroName : "hero", // game.i18n.localize("EW.attribute.resource.hero"),
-            creditName: "credit",
-            currencyName: "currency"
-        }
-    })
-    
-}
+  game.settings.registerMenu('ewhen', 'ewhenSettingsMenu', {
+    name: 'EW.SETTINGS.MENU.menuname',
+    label: 'EW.SETTINGS.MENU.menulabel',
+    hint: 'EW.SETTINGS.MENU.menuhint',
+    icon: 'fas fa-bars',
+    type: EWSettingsDialog,
+    restricted:true
+  });
+
+  game.settings.register('ewhen','allSettings',{
+    scope:'world',
+    config:false,
+    type: Object,
+    default: {
+      diceType : '2d6',
+      singleDieInit : false,
+      initAttribute : '@main_attributes.strength.rank',
+      initCombat : '@combat_attributes.initiative.rank',
+      priority : true,
+      rerollPerRound : false,
+      meleeLink : 'agility',
+      rangedLink : 'agility',
+      defenseLink : 'agility',
+      useResolve : false,
+      useCritical : true,
+      useArcana : false,
+      useFaith : false,
+      usePsionics : false,
+      useScale : true,
+      useCredit : false,
+      rabbleStrength : 1,
+      strName : 'strength', // game.i18n.localize("EW.attribute.main.strength"),
+      agiName : 'agility', // game.i18n.localize("EW.attribute.main.agility"),
+      minName : 'mind', // game.i18n.localize("EW.attribute.main.mind"),
+      appName : 'appeal', // game.i18n.localize("EW.attribute.main.appeal"),
+      melName : 'melee', // game.i18n.localize("EW.attribute.combat.melee"),
+      ranName : 'ranged', // game.i18n.localize("EW.attribute.combat.ranged"),
+      defName : 'defense', // game.i18n.localize("EW.attribute.combat.defense"),
+      iniName : 'initiative', // game.i18n.localize("EW.attribute.combat.initiative"),
+      lbdName : 'lifeblood', // game.i18n.localize("EW.attribute.resource.lifeblood"),
+      resName : 'resolve', // game.i18n.localize("EW.attribute.resource.resolve"),
+      critName : 'critical', // game.i18n.localize("EW.attribute.resource.critical"),
+      faithName : 'faith', // game.i18n.localize("EW.attribute.resource.faith"),
+      arcanaName : 'arcana', // game.i18n.localize("EW.attribute.resource.arcana"),
+      psionicsName : 'psionics', // game.i18n.localize("EW.attribute.resource.psionics"),
+      heroName : 'hero', // game.i18n.localize("EW.attribute.resource.hero"),
+      creditName: 'credit',
+      currencyName: 'currency'
+    }
+  });
+
+};

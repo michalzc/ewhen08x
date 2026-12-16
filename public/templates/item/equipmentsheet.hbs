@@ -1,7 +1,7 @@
 <form class="{{cssClass}}" autocomplete="off">
     <header class="sheet-header">
-        <img src="{{item.img}}" data-edit="img" title="{{item.name}}" height="64" width="64"/>
-        <h1><input name="name" type="text" value="{{item.name}}" placeholder="Name"/></h1>
+        <img src="{{item.img}}" data-edit="img" title="{{item.name}}" alt="{{item.name}}" height="64" width="64">
+        <h1><input name="name" type="text" value="{{item.name}}" placeholder="Name"></h1>
     </header>
 
  <div>
@@ -19,19 +19,19 @@
             </tr>
             <tr>
                 <td>
-                    <input class="ewhen statfield" type="text" name="system.quantity" value="{{quantity}}" data-dtype="Number"/>
+                    <input class="ewhen statfield" type="text" name="system.quantity" value="{{quantity}}" data-dtype="Number">
                 </td>
                 <td>
-                    <input class="ewhen statfield" type="text" name="system.weight" value="{{weight}}" data-dtype="Number"/>
+                    <input class="ewhen statfield" type="text" name="system.weight" value="{{weight}}" data-dtype="Number">
                 </td>
                 <td>
-                    <input class="ewhen statfield" type="text" name="system.currency_cost" value="{{currency_cost}}" data-dtype="Number"/>
+                    <input class="ewhen statfield" type="text" name="system.currency_cost" value="{{currency_cost}}" data-dtype="Number">
                 </td>
                 <td>
-                    <input class="ewhen statfield" type="text" name="system.credit_cost" value="{{credit_cost}}" data-dtype="Number" />
+                    <input class="ewhen statfield" type="text" name="system.credit_cost" value="{{credit_cost}}" data-dtype="Number" >
                 </td>
             </tr>
         </table>
         </div>
 </div>
-
+</form>

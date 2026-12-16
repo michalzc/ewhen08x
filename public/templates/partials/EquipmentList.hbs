@@ -6,7 +6,7 @@
                     </h3>
                     <table class="item-table">
                         <tr>
-                            <th colspan=2 style="text-align:left;">{{localize "EW.game_term.gearitem"}}</th>
+                            <th colspan="2" style="text-align:left;">{{localize "EW.game_term.gearitem"}}</th>
                             <th style="text-align:left">{{localize "EW.game_term.description"}}</th>
                             <th>{{localize "EW.game_term.quantity"}}</th>
                             <th>{{proper (localize gameSettings.currencyName)}} ({{proper (localize gameSettings.creditName)}})</th>
@@ -16,7 +16,7 @@
                         {{#each equipment as |equipment id|}} 
            
                         <tr>
-                            <td><img src="{{equipment.img}}" height="24" width="24"/></td>
+                            <td><img src="{{equipment.img}}" alt="" height="24" width="24"></td>
                             <td class="item-name item" data-item-id="{{equipment.id}}">
                                <a class="item-edit"><strong>{{equipment.name}}</strong></a>
                             </td>
