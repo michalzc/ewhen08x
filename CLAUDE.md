@@ -44,7 +44,7 @@ An unofficial Foundry VTT **game system** (id `ewhen`) for the *Everywhen* RPG (
 
 ### Issue tracker
 
-Issues live in GitHub Issues on `michalzc/ewhen08x`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues on `michalzc/ewhen08x`, managed with the `gh` CLI. Read `docs/agents/issue-tracker.md` before any `gh issue` or `gh pr` command: off a TTY, `gh issue view --comments` hides the issue body, and a PR body must name the issues it closes.
 
 ### Triage labels
 
