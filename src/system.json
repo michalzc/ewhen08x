@@ -1,7 +1,7 @@
 {
   "id": "ewhen-ng",
   "title": "Everywhen NG",
-  "description": "Everywhen NG: an unofficial fork of the Everywhen RPG system",
+  "description": "Everywhen NG: an unofficial fork of the Everywhen system for Foundry VTT",
   "version": "2.0.0",
   "compatibility": {
     "minimum": "14",

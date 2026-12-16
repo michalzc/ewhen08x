@@ -41,8 +41,10 @@ test('no code or template refers to the folder of another system', async () => {
 
 test('no settings call or sheet registration names the namespace of another system', async () => {
   const call = /(?:game\.settings\.(?:get|set|register|registerMenu)|\.(?:registerSheet|unregisterSheet))\(\s*(['"`])([^'"`]*)\1/g;
+  // A full setting key, `<namespace>.<key>`, as `game.settings.settings` is keyed.
+  const key = /game\.settings\.settings\.\w+\(\s*(['"`])([\w-]+)\./g;
   for (const { path, text } of await sources()) {
-    for (const [, , namespace] of text.matchAll(call)) {
+    for (const [, , namespace] of [...text.matchAll(call), ...text.matchAll(key)]) {
       if (namespace === 'core') continue;
       assert.equal(namespace, MANIFEST_ID, `${path} uses the namespace '${namespace}'`);
     }

@@ -59,6 +59,21 @@ test('a player client copies nothing', async () => {
   assert.deepEqual(notices, []);
 });
 
+// The ready hook runs the other settings migrations after this one, so a failure must not reach it.
+test('a storage failure copies nothing and does not throw', async () => {
+  const failures = {
+    'reading the old record': { readOld: () => { throw new Error('read'); } },
+    'writing the new record': { writeNew: async () => { throw new Error('write'); } },
+  };
+  for (const [failure, broken] of Object.entries(failures)) {
+    const store = { ...fakeStore({ old: OLD }), ...broken };
+    const notices = [];
+    const copied = await copySettingsFromOldNamespace({ isGM: true, store, notify: () => notices.push('copied'), log: () => {} });
+    assert.equal(copied, false, failure);
+    assert.deepEqual(notices, [], failure);
+  }
+});
+
 test('a world without old settings gets no copy and no notice', async () => {
   const { records, notices, run } = migration();
   await run();
