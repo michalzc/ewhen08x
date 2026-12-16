@@ -3,7 +3,8 @@
 `npm run lint` runs the three checks below, and `npm test` runs the build test. CI (`.github/workflows/ci.yml`) runs
 `npm ci`, `npm run lint`, `npm test` and `npm run build` on Node 24, on every pull request to `master` and every push to
 `master`. The configs are copies of flexible-d6's, adapted to this repo; they are not shared through a package, so
-each repo can change its rules on its own.
+each repo can change its rules on its own. The reference is the checkout at `../flexible-d6` (the GitHub copy is
+outdated).
 
 | Script | Checks | Config |
 | --- | --- | --- |

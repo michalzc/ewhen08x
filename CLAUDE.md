@@ -25,7 +25,7 @@ An unofficial Foundry VTT **game system** (id `ewhen`) for the *Everywhen* RPG (
 
 **Settings live in a single object.** All system settings are stored in one world setting, `game.settings.get("ewhen", "allSettings")` (defaults are in `settings.js`). It is edited through a custom ApplicationV2 menu (`src/module/menus/SettingsMenu.mjs` + `public/templates/menus/*.hbs`). To add a setting, add it to the defaults in `settings.js`, to the menu's context and form handling, and to a migration in `ewhen.js` if existing worlds need a value. Templates read settings with the `{{setting "key"}}` helper. Custom attribute display names are the `strName`/`agiName`/`melName`/... keys, which `getCustomName` builds from the first 3 letters of an attribute.
 
-**Roll pipeline.** A sheet click handler (`EWActorSheet._on*Roll`) calls an `EWActor` method (`rollAttribute`, `rollCareer`, `rollWeaponDamage`, `rollArmor`, `basicRoll`). That method builds dialog data and calls `EWDialogHelper.generateRollDialog(CONFIG.ewhen.DIALOG_TYPE.*, data)`, which renders a `templates/roll/*.hbs` dialog. On submit, it builds `new EWRoll({html, actor, isDamage, item})`, which **parses the submitted dialog HTML** to compile the roll expression (`compileRollInfo` / `compileDamageRollInfo` / `compileArmorRollInfo`), then runs `rollDice()` and `createChatMessage()`. Renaming form fields in the roll templates therefore breaks `EWRoll`.
+**Roll pipeline.** A sheet click handler (`EWActorSheet._on*Roll`) calls an `EWActor` method (`rollAttribute`, `rollCareer`, `rollWeaponDamage`, `rollArmor`, `basicRoll`). That method builds dialog data and calls `EWDialogHelper.generateRollDialog(CONFIG.ewhen.DIALOG_TYPE.*, data)`, which renders a `templates/roll/*.hbs` dialog. On submit, it builds `new EWRoll({html, actor, isDamage, item})`, which **parses the submitted dialog HTML** to compile the roll expression (`compileRollInfo` / `compileDamageRollInfo` / `compileArmorRollInfo`), then runs `rollDice()` and `createChatMessage()`. `tools/template-contract.test.mjs` checks that every id, class and `data-*` attribute the roll and sheet code looks up still exists in the templates.
 
 **Dice models.** `diceModels.js` maps the `diceType` setting (2d6/2d10/2d12/3d6) to the base die, the number of dice, the target number and the auto-failure/success thresholds. Use `getDiceModel(game)` rather than assuming 2d6.
 
@@ -37,7 +37,7 @@ An unofficial Foundry VTT **game system** (id `ewhen`) for the *Everywhen* RPG (
 
 ## Codebase quirks
 
-- The code is a mix of v12 APIs (`ApplicationV2` for the settings menu) and legacy ones (`ActorSheet`/`ItemSheet` v1, `Dialog`, jQuery `html.on`). Follow the style of the file you are editing.
+- The code is a mix of v12 APIs (`ApplicationV2` for the settings menu) and legacy ones (`ActorSheet`/`ItemSheet` v1, `Dialog`, jQuery `html.on`).
 - There is a lot of leftover `console.log`/`console.warn` debugging and commented-out code (for example the deprecated `preCreateItem` icon hooks, which were removed on purpose because they broke custom item icons).
 
 ## Agent skills

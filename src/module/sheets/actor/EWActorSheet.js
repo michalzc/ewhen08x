@@ -75,8 +75,6 @@ export default class EWActorSheet extends ActorSheet {
 
     html.find('.inline-edit').change(this._onCareerRankEdit.bind(this));
 
-    html.find('.inline-edit-ce').blur(this._onCareerNameEdit.bind(this));
-
     html.find('.item-edit').click(this._onItemEdit.bind(this));
 
     html.find('.career-roll').click(this._onCareerRoll.bind(this));
@@ -337,20 +335,6 @@ export default class EWActorSheet extends ActorSheet {
     const item = this.actor.items.get(itemId);
 
     item.sheet.render(true);
-
-  }
-
-  _onCareerNameEdit(event) {
-    event.preventDefault();
-    const element = event.currentTarget;
-
-    const itemId = element.closest('.item').dataset.itemId;
-
-    const item = this.actor.items.get(itemId);
-
-    const field = element.dataset.field;
-
-    return item.update({ [field]: element.innerText});
 
   }
 
