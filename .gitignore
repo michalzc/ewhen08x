@@ -1,0 +1,9 @@
+.direnv/
+.vscode/
+node_modules/
+build/
+foundryvtt-data/
+/foundryvtt-api
+foundryvtt-api.md
+/.dev/
+/result

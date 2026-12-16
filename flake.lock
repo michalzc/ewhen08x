@@ -1,0 +1,49 @@
+{
+  "nodes": {
+    "foundry-dev": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1796859930,
+        "narHash": "sha256-dObafsYyQ1APc3yrklTOHKsjicSuo6S7M3NRO69+cag=",
+        "owner": "michalzc",
+        "repo": "foundry-dev",
+        "rev": "0fcddf31e03686185111a484b412dffea9a112e3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "michalzc",
+        "repo": "foundry-dev",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1796541329,
+        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "foundry-dev": "foundry-dev",
+        "nixpkgs": [
+          "foundry-dev",
+          "nixpkgs"
+        ]
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

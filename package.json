@@ -1,0 +1,15 @@
+{
+  "name": "ewhen",
+  "version": "1.1.2",
+  "description": "Everywhen RPG system for Foundry VTT (unofficial)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "clean": "node tools/clean.mjs"
+  },
+  "devDependencies": {
+    "vite": "^8.3.0"
+  }
+}
