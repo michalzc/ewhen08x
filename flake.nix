@@ -33,6 +33,11 @@
           worldTitle = "Everywhen Development";
           debugPort = 9223;
           autoJoin = "Gamemaster";
+          test = {
+            suites.smoke = "tests/foundry/smoke.mjs";
+            default = [ "smoke" ];
+            settings = [ "ewhen-ng.allSettings" ];
+          };
         };
       };
     in
