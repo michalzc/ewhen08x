@@ -66,24 +66,6 @@ export default [
     },
   },
   {
-    // Scripts the agent evaluates in the Foundry page (the run-foundry skill).
-    files: ['.claude/skills/**/*.js'],
-    languageOptions: {
-      globals: {
-        ...globals.browser,
-        Hooks: 'readonly',
-        foundry: 'readonly',
-        game: 'readonly',
-        ui: 'readonly',
-        CONFIG: 'readonly',
-        Actor: 'readonly',
-        Scene: 'readonly',
-        Combat: 'readonly',
-        ChatMessage: 'readonly',
-      },
-    },
-  },
-  {
     files: ['src/**/*.{hbs,handlebars,html}', 'public/**/*.{hbs,handlebars,html}'],
     plugins: { '@html-eslint': html, handlebars },
     languageOptions: {
