@@ -46,7 +46,7 @@ function checkRegistration({ check }, config, sheet, type) {
     const foundText = found.length ? ` (found: ${found.join(', ')})` : '';
     const registryText = registry && typeof registry === 'object' ? '' : `; CONFIG.${sheet.registry}.sheetClasses is missing`;
     check(name, false, `missing registration ${expected} for ${sheet.kind} type ${type}${foundText}${registryText}`);
-    return;
+    return null;
   }
   const problems = [];
   if (registration.id !== expected) problems.push(`registration id is ${registration.id ?? 'missing'}, expected ${expected}`);
@@ -58,6 +58,7 @@ function checkRegistration({ check }, config, sheet, type) {
     problems.length === 0,
     problems.length ? `registration ${expected} for ${sheet.kind} type ${type}: ${problems.join('; ')}` : undefined
   );
+  return registrationNote(registration);
 }
 
 export default async function smoke({ check, note }) {
@@ -92,10 +93,8 @@ export default async function smoke({ check, note }) {
 
   const registrations = { actor: {}, item: {} };
   for (const sheet of SHEETS) {
-    const sheetClasses = config?.[sheet.registry]?.sheetClasses;
     for (const type of sheet.types) {
-      checkRegistration({ check }, config, sheet, type);
-      registrations[sheet.kind][type] = registrationNote(sheetClasses?.[type]?.[sheet.id]);
+      registrations[sheet.kind][type] = checkRegistration({ check }, config, sheet, type);
     }
   }
   note('registrations', registrations);

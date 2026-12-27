@@ -83,6 +83,15 @@ async function run({ game, config }) {
   return { checks, notes };
 }
 
+function assertSingleFailure({ checks, game, before, label, name, detail }) {
+  const failed = checks.filter(check => !check.ok);
+  assert.equal(failed.length, 1, label);
+  assert.equal(failed[0].name, name, label);
+  assert.match(failed[0].detail, detail, label);
+  assert.equal(checks.length, 13, `${label}: other checks still recorded`);
+  assert.deepEqual(game, before, `${label}: state unchanged`);
+}
+
 test('a healthy dev session passes all checks and records identity and registrations', async () => {
   const { game } = makeGame();
   const before = structuredClone(game);
@@ -139,12 +148,7 @@ test('session identity mismatches fail clear checks while the rest still run', a
     const { game } = makeGame(override);
     const before = structuredClone(game);
     const { checks } = await run({ game, config: makeConfig() });
-    const failed = checks.filter(check => !check.ok);
-    assert.equal(failed.length, 1, label);
-    assert.equal(failed[0].name, name, label);
-    assert.match(failed[0].detail, detail, label);
-    assert.equal(checks.length, 13, `${label}: other checks still recorded`);
-    assert.deepEqual(game, before, label);
+    assertSingleFailure({ checks, game, before, label, name, detail });
   }
 });
 
@@ -159,15 +163,14 @@ test('a missing registration fails clearly for every expected document type', as
     const { game } = makeGame();
     const before = structuredClone(game);
     const { checks } = await run({ game, config });
-    const failed = checks.filter(check => !check.ok);
-    assert.equal(failed.length, 1, `${kind} ${type}`);
-    assert.equal(failed[0].name, `${kind} sheet ${type} registers ${id} as default`);
-    assert.match(
-      failed[0].detail,
-      new RegExp(`missing registration ${id.replaceAll('.', '\\.')} for ${kind} type ${type}`)
-    );
-    assert.equal(checks.length, 13, `${kind} ${type}: other checks still recorded`);
-    assert.deepEqual(game, before, `${kind} ${type}: state unchanged`);
+    assertSingleFailure({
+      checks,
+      game,
+      before,
+      label: `${kind} ${type}`,
+      name: `${kind} sheet ${type} registers ${id} as default`,
+      detail: new RegExp(`missing registration ${id.replaceAll('.', '\\.')} for ${kind} type ${type}`),
+    });
   }
 });
 
@@ -218,11 +221,6 @@ test('a non-default or wrong sheet registration fails clearly while the rest run
     const { game } = makeGame();
     const before = structuredClone(game);
     const { checks } = await run({ game, config });
-    const failed = checks.filter(check => !check.ok);
-    assert.equal(failed.length, 1, label);
-    assert.equal(failed[0].name, name, label);
-    assert.match(failed[0].detail, detail, label);
-    assert.equal(checks.length, 13, `${label}: other checks still recorded`);
-    assert.deepEqual(game, before, label);
+    assertSingleFailure({ checks, game, before, label, name, detail });
   }
 });

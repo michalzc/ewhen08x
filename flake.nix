@@ -10,6 +10,7 @@
     { foundry-dev, nixpkgs, ... }:
     let
       system = "x86_64-linux";
+      systemId = (builtins.fromJSON (builtins.readFile ./src/system.json)).id;
       pkgs = nixpkgs.legacyPackages.${system};
       env = foundry-dev.lib.mkFoundryEnvironment {
         inherit system;
@@ -28,7 +29,7 @@
         ];
         development = {
           packageType = "system";
-          packageId = "ewhen-ng";
+          packageId = systemId;
           worldId = "ewhen-dev";
           worldTitle = "Everywhen Development";
           debugPort = 9223;
@@ -36,7 +37,7 @@
           test = {
             suites.smoke = "tests/foundry/smoke.mjs";
             default = [ "smoke" ];
-            settings = [ "ewhen-ng.allSettings" ];
+            settings = [ "${systemId}.allSettings" ];
           };
         };
       };
