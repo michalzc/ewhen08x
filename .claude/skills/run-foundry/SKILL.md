@@ -15,11 +15,12 @@ Unit tests (`npm test`) cover only `tools/`; behavior is checked in Foundry. `st
    - **Up but not started in this session:** it may be the user's. Attach and reload, and ask before restarting or stopping it.
    - **Load a change:** after code, style, template or translation edits run `start-dev reload`; after `system.json` or `template.json` edits, `start-dev restart-world`. Then `list_pages`.
 3. **Startup errors.** `navigate_page` with `type: reload`, then `list_console_messages` with `types: ["error"]`. The warnings for deprecated v12-era APIs (globals, App V1, `renderChatMessage`) are expected until #24; any other warning from the system is new.
-4. **Smoke run.** `evaluate_script` with `sourcePath` set to this directory's `smoke.js`. It takes about a minute, creates only throwaway documents, and deletes them and restores the system settings when done.
-5. **Change-specific checks.** Exercise what the change touched:
+4. **Read-only smoke check.** `start-dev test --suite=smoke` runs the registered browser suite: it checks readiness, session identity and sheet registrations without changing documents, settings or windows. Add `--verbose` to print check names and notes, or `--json` for a JSON report.
+5. **Smoke run.** `evaluate_script` with `sourcePath` set to this directory's `smoke.js`. It takes about a minute, creates only throwaway documents, and deletes them and restores the system settings when done.
+6. **Change-specific checks.** Exercise what the change touched:
    - Add it to `smoke.js` as a `try { … } catch (e) { await sectionFailed('<name>', e); }` block that records `checks`, so the next run keeps it. Keep a one-off probe in the scratchpad and run it the same way.
    - Change only throwaway documents. Read a world setting before changing it, and restore it.
-6. **Report** in the PR: date, Foundry version, the smoke result, each change-specific check and what you observed, and anything not checked.
+7. **Report** in the PR: date, Foundry version, the smoke result, each change-specific check and what you observed, and anything not checked.
 
 ## Reading the result
 
