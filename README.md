@@ -37,6 +37,7 @@ Heroes, rivals, toughs, rabble and vehicles, and all their items, carry over unc
 Notes:
 
 * Actors and items whose sheet was picked by hand (in the sheet's configuration) open with the default Everywhen NG sheet.
+* A world that never changed its Everywhen system settings has no stored `ewhen.allSettings` record to copy, so no migration notice appears.
 * The world keeps the original Everywhen settings record. To switch the world back, set `system` to `ewhen` again in `world.json` and in its packs; the original system finds its settings as they were before the move.
 
 # Using the System

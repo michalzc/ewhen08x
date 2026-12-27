@@ -1,9 +1,11 @@
 // Read-only browser smoke suite for `start-dev test` in the ewhen-dev world.
-// It only reads globalThis.game and globalThis.CONFIG: no documents, settings or windows are touched.
+// It only reads globalThis.game and globalThis.CONFIG: no documents, settings or windows are written.
 import { SYSTEM_ID } from '../../src/module/systemId.js';
 
 const DEV_WORLD_ID = 'ewhen-dev';
 const FOUNDRY_GENERATION = 14;
+const OLD_SETTINGS_KEY = 'ewhen.allSettings';
+const SETTINGS_KEY = `${SYSTEM_ID}.allSettings`;
 
 const SHEETS = [
   {
@@ -33,6 +35,11 @@ function registrationNote(registration) {
     class: className(registration),
     default: registration.default === true,
   };
+}
+
+function hasStoredSetting(game, key) {
+  const world = game?.settings?.storage?.get?.('world');
+  return world?.getSetting?.(key) !== undefined;
 }
 
 function checkRegistration({ check }, config, sheet, type) {
@@ -98,4 +105,10 @@ export default async function smoke({ check, note }) {
     }
   }
   note('registrations', registrations);
+  note('settings', {
+    stored: {
+      [OLD_SETTINGS_KEY]: hasStoredSetting(game, OLD_SETTINGS_KEY),
+      [SETTINGS_KEY]: hasStoredSetting(game, SETTINGS_KEY),
+    },
+  });
 }

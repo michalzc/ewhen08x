@@ -23,9 +23,18 @@ function makeConfig() {
 }
 
 function makeGame(overrides = {}) {
+  const settings = { 'ewhen-ng.allSettings': { diceType: '2d6', priority: true } };
+  Object.defineProperty(settings, 'storage', {
+    value: {
+      get(scope) {
+        if (scope !== 'world') return undefined;
+        return { getSetting: key => settings[key] === undefined ? undefined : { key, value: settings[key] } };
+      },
+    },
+  });
   const state = {
     documents: { Actor: ['actor-1'], Item: ['item-1'], Scene: ['scene-1'] },
-    settings: { 'ewhen-ng.allSettings': { diceType: '2d6', priority: true } },
+    settings,
     windows: ['sidebar', 'chat'],
   };
   const game = {
@@ -131,8 +140,39 @@ test('a healthy dev session passes all checks and records identity and registrat
     class: 'EWItemSheet',
     default: true,
   });
+  assert.deepEqual(notes.settings, {
+    stored: {
+      'ewhen.allSettings': false,
+      'ewhen-ng.allSettings': true,
+    },
+  });
 
   assert.deepEqual(game, before);
+});
+
+test('reports stored old and new settings records without changing them', async () => {
+  const cases = [
+    { oldStored: false, newStored: false },
+    { oldStored: true, newStored: false },
+    { oldStored: false, newStored: true },
+    { oldStored: true, newStored: true },
+  ];
+  for (const { oldStored, newStored } of cases) {
+    const { game } = makeGame();
+    delete game.settings['ewhen-ng.allSettings'];
+    if (oldStored) game.settings['ewhen.allSettings'] = { diceType: '2d12' };
+    if (newStored) game.settings['ewhen-ng.allSettings'] = { diceType: '2d6' };
+    const before = structuredClone(game);
+    const { checks, notes } = await run({ game, config: makeConfig() });
+    assert.deepEqual(checks.filter(check => !check.ok), []);
+    assert.deepEqual(notes.settings, {
+      stored: {
+        'ewhen.allSettings': oldStored,
+        'ewhen-ng.allSettings': newStored,
+      },
+    });
+    assert.deepEqual(game, before);
+  }
 });
 
 test('session identity mismatches fail clear checks while the rest still run', async () => {
