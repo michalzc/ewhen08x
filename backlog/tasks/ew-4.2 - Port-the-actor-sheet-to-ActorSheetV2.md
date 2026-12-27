@@ -4,6 +4,9 @@ title: Port the actor sheet to ActorSheetV2
 status: To Do
 assignee: []
 created_date: '2026-12-26T23:21:49Z'
+updated_date: '2026-12-27T00:14:02Z'
+field_updated_at:
+  content: '2026-12-27T00:14:02.206Z'
 labels:
   - ready-for-agent
 dependencies:
@@ -71,3 +74,18 @@ Part of EW-4 (#18). Blocked by #17 (the system must run on v14) and EW-4.1 (#21)
 - [ ] #5 Screenshots of each sheet variant before and after are attached to the PR and match.
 - [ ] #6 `npm run lint`, `npm test` and `npm run build` pass.
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @codex
+created: 2026-12-27T00:14:02Z
+
+---
+
+Workspace .::doc-1 (December 2026 tooling review)
+
+Compare D6’s V2 actor sheet base for action handling and updates after rendering. Verify saving an attribute, recalculating derived values and editing embedded items after a rerender.
+
+---
+<!-- COMMENTS:END -->

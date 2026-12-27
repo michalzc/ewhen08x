@@ -4,6 +4,9 @@ title: Port the item sheet to ItemSheetV2
 status: To Do
 assignee: []
 created_date: '2026-12-26T23:21:46Z'
+updated_date: '2026-12-27T00:14:02Z'
+field_updated_at:
+  content: '2026-12-27T00:14:02.048Z'
 labels:
   - ready-for-agent
 dependencies: []
@@ -62,3 +65,18 @@ Part of EW-4 (#18). Blocked by #17: an App V2 port can't be checked until the sy
 - [ ] #5 Opening a sheet no longer adds keys to the item's `system` data.
 - [ ] #6 `npm run lint`, `npm test` and `npm run build` pass.
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @codex
+created: 2026-12-27T00:14:02Z
+
+---
+
+Workspace .::doc-1 (December 2026 tooling review)
+
+Use D6’s V2 item sheet as a reference for registration, rendering and actions. Verify opening, editing, saving and reopening a representative item without changing persisted sheet identifiers.
+
+---
+<!-- COMMENTS:END -->
