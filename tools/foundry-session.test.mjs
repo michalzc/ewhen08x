@@ -96,60 +96,38 @@ const refusalCases = [
   {
     name: 'refuses a world that is not ready without touching settings or fixtures',
     game: { ready: false },
-    assertError(error) {
-      assert.match(error.message, /not ready/i);
-      assert.match(error.message, /false/);
-      assert.match(error.message, /true/);
-      return true;
-    },
+    patterns: [/not ready/i, /false/, /true/],
   },
   {
     name: 'refuses another Foundry generation with actual and expected values',
     game: { release: { generation: 13 } },
-    assertError(error) {
-      assert.match(error.message, /generation/i);
-      assert.match(error.message, /13/);
-      assert.match(error.message, /14/);
-      return true;
-    },
+    patterns: [/generation/i, /13/, /14/],
   },
   {
     name: 'refuses another world with actual and expected values',
     game: { world: { id: 'other-world' } },
-    assertError(error) {
-      assert.match(error.message, /world/i);
-      assert.match(error.message, /other-world/);
-      assert.match(error.message, /ewhen-dev/);
-      return true;
-    },
+    patterns: [/world/i, /other-world/, /ewhen-dev/],
   },
   {
     name: 'refuses another system with actual and expected values',
     game: { system: { id: 'other-system' } },
-    assertError(error) {
-      assert.match(error.message, /system/i);
-      assert.match(error.message, /other-system/);
-      assert.match(error.message, /ewhen-ng/);
-      return true;
-    },
+    patterns: [/system/i, /other-system/, /ewhen-ng/],
   },
   {
     name: 'refuses a non-GM client without touching settings or fixtures',
     game: { user: { isGM: false } },
-    assertError(error) {
-      assert.match(error.message, /gm/i);
-      assert.match(error.message, /false/);
-      assert.match(error.message, /true/);
-      return true;
-    },
+    patterns: [/gm/i, /false/, /true/],
   },
 ];
 
-for (const { name, game, assertError } of refusalCases) {
+for (const { name, game, patterns } of refusalCases) {
   test(name, async () => {
     const fixture = sessionPage({ game });
     await withPage(fixture.page, async () => {
-      await assert.rejects(interactive(makeContext(fixture.calls)), assertError);
+      await assert.rejects(interactive(makeContext(fixture.calls)), error => {
+        for (const pattern of patterns) assert.match(error.message, pattern, name);
+        return true;
+      });
     });
     assertNoSideEffects(fixture);
   });

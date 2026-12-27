@@ -1,11 +1,10 @@
 // Interactive browser suite for `start-dev test` in the ewhen-dev world.
 // It creates disposable actors, items, a scene, combats and chat messages, drives the sheets, dialogs, settings
 // menu and combat through the same controls a user clicks, and removes everything in defers even after a failure.
-import { SYSTEM_ID } from '../../src/module/systemId.js';
 import { createCleanup } from './cleanup.mjs';
+import { sessionProblems } from './session.mjs';
 
-export const DEV_WORLD_ID = 'ewhen-dev';
-export const FOUNDRY_GENERATION = 14;
+export { DEV_WORLD_ID, FOUNDRY_GENERATION } from './session.mjs';
 const SETTINGS_KEY = 'allSettings';
 const KNOWN_REROLL_MESSAGE = 'diceModel is not defined';
 export const KNOWN_REROLL_REASON = 'EW-3 (#11): rerolling a single PC initiative throws diceModel is not defined';
@@ -15,20 +14,7 @@ function errorText(error) {
 }
 
 export function assertSession(game) {
-  const issues = [];
-  if (game?.ready !== true) issues.push(`not ready: game.ready is ${String(game?.ready)}, expected true`);
-  if (game?.release?.generation !== FOUNDRY_GENERATION) {
-    issues.push(`wrong Foundry generation: ${String(game?.release?.generation)}, expected ${FOUNDRY_GENERATION}`);
-  }
-  if (game?.world?.id !== DEV_WORLD_ID) {
-    issues.push(`wrong world: ${String(game?.world?.id)}, expected ${DEV_WORLD_ID}`);
-  }
-  if (game?.system?.id !== SYSTEM_ID) {
-    issues.push(`wrong system: ${String(game?.system?.id)}, expected ${SYSTEM_ID}`);
-  }
-  if (game?.user?.isGM !== true) {
-    issues.push(`not a GM: game.user.isGM is ${String(game?.user?.isGM)}, expected true`);
-  }
+  const issues = sessionProblems(game);
   if (issues.length) throw new Error(`Refusing interactive smoke: ${issues.join('; ')}.`);
 }
 
@@ -37,21 +23,14 @@ export function isKnownRerollFailure(error) {
 }
 
 export async function rerollPcInitiative(context, name, combat, combatantId) {
-  let failure;
   try {
     await combat.rollInitiative([combatantId]);
-  } catch (error) {
-    failure = error;
-  }
-  if (!failure) {
-    context.check(name, true);
-    return;
-  }
-  if (isKnownRerollFailure(failure)) {
+  } catch (failure) {
+    if (!isKnownRerollFailure(failure)) throw failure;
     context.skip(name, KNOWN_REROLL_REASON);
     return;
   }
-  throw failure;
+  context.check(name, true);
 }
 
 export default async function interactive(context) {
@@ -84,12 +63,10 @@ export default async function interactive(context) {
       } catch (error) {
         check(`${name}: section completed`, false, errorText(error));
         await wait(500);
-        for (const dialog of dialogs()) {
-          try {
-            await dialog.close();
-          } catch {
-            // The cleanup defers retry closing windows and report leftovers.
-          }
+        try {
+          await cleanup.closeDialogs();
+        } catch {
+          // The cleanup window defer retries closing windows and reports leftovers.
         }
       }
     });
@@ -127,6 +104,11 @@ export default async function interactive(context) {
 
   const actors = {};
   let hero;
+  const requireHero = () => {
+    if (!hero) throw new Error('The hero actor was not created');
+    return hero;
+  };
+  const heroSection = (name, run) => runSection(name, () => run(requireHero()));
 
   try {
     await runSection('actors', async () => {
@@ -147,16 +129,14 @@ export default async function interactive(context) {
       }
     });
 
-    await runSection('sheet edit', async () => {
-      if (!hero) throw new Error('The hero actor was not created');
+    await heroSection('sheet edit', async hero => {
       change(sheetEl(hero).querySelector('input[name="system.main_attributes.strength.rank"]'), 2);
       await until(() => hero.system.main_attributes.strength.rank === 2, 5000, 'strength saved');
       check('sheet:saves', hero.system.main_attributes.strength.rank === 2);
       check('sheet:derivesLifeblood', hero.system.resources.lifeblood.max === 12);
     });
 
-    await runSection('items', async () => {
-      if (!hero) throw new Error('The hero actor was not created');
+    await heroSection('items', async hero => {
       const buttons = [...sheetEl(hero).querySelectorAll('.item-create')].map(button => ({
         type: button.dataset.type,
         sub: button.dataset.subType,
@@ -176,8 +156,7 @@ export default async function interactive(context) {
       }
     });
 
-    await runSection('item sheets', async () => {
-      if (!hero) throw new Error('The hero actor was not created');
+    await heroSection('item sheets', async hero => {
       for (const item of hero.items) {
         const element = await openSheet(item);
         const renamed = `${item.name} edited`;
@@ -188,8 +167,7 @@ export default async function interactive(context) {
       }
     });
 
-    await runSection('armor', async () => {
-      if (!hero) throw new Error('The hero actor was not created');
+    await heroSection('armor', async hero => {
       const armor = hero.items.find(item => item.type === 'armor');
       if (!armor) throw new Error('The hero has no armor item');
       await armor.update({
@@ -222,8 +200,7 @@ export default async function interactive(context) {
       check('armor:delete', state().join() === base.join());
     });
 
-    await runSection('rolls', async () => {
-      if (!hero) throw new Error('The hero actor was not created');
+    await heroSection('rolls', async hero => {
       const sheetRoll = async (key, selector, button = 'roll') => {
         const count = game.messages.size;
         const opened = await throughDialog(() => sheetEl(hero).querySelector(selector).click(), button);
@@ -245,8 +222,7 @@ export default async function interactive(context) {
       check('roll:armor', !!(await newMessage(count)));
     });
 
-    await runSection('chat', async () => {
-      if (!hero) throw new Error('The hero actor was not created');
+    await heroSection('chat', async hero => {
       await hero.update({ 'system.resources.hero_points': 2 });
       let count = game.messages.size;
       await withMaxDice(async () => {
@@ -269,8 +245,7 @@ export default async function interactive(context) {
       check('chat:heroPointMessage', game.messages.contents.at(-1).content.includes('roll-mighty-sux'));
     });
 
-    await runSection('resources', async () => {
-      if (!hero) throw new Error('The hero actor was not created');
+    await heroSection('resources', async hero => {
       await throughDialog(() => sheetEl(hero).querySelector('.adj-resource').click(), 'ok', {
         '#regular-dmg': 2,
         '#fatigue-dmg': 1,
@@ -300,17 +275,16 @@ export default async function interactive(context) {
       check('settings:saves', game.settings.get(id, SETTINGS_KEY).rabbleStrength === 3);
     });
 
-    await runSection('combat', async () => {
-      if (!hero) throw new Error('The hero actor was not created');
+    await heroSection('combat', async _hero => {
       const scene = await page.Scene.create({ name: 'Smoke scene', width: 1000, height: 1000 });
       if (!scene) throw new Error('Scene.create did not return the smoke scene');
       defer(cleanup.removeDocument('Scene', scene, 'combat scene'));
-      const npcs = ['hero', 'rival', 'tough', 'rabble'];
-      for (const key of npcs) {
+      const combatantKeys = ['hero', 'rival', 'tough', 'rabble'];
+      for (const key of combatantKeys) {
         if (!actors[key]) throw new Error(`The ${key} actor was not created`);
       }
       const tokens = [];
-      for (const [index, key] of npcs.entries()) {
+      for (const [index, key] of combatantKeys.entries()) {
         tokens.push((await actors[key].getTokenDocument({ x: 100 + index * 200, y: 100 })).toObject());
       }
       await scene.createEmbeddedDocuments('Token', tokens);

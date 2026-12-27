@@ -16,6 +16,21 @@ class FakeCollection extends Map {
   }
 }
 
+class FakeDialog {
+  constructor(id, windows) {
+    this.id = id;
+    this.windows = windows;
+    this.closed = false;
+    windows[id] = this;
+  }
+
+  async close(options = {}) {
+    this.closed = true;
+    this.closeOptions = options;
+    delete this.windows[this.id];
+  }
+}
+
 function makeDocument(collection, id, name, { onDelete, keep } = {}) {
   const doc = {
     id,
@@ -33,19 +48,21 @@ function makeWindow(id, windows) {
   const app = {
     id,
     closed: false,
-    async close() {
+    async close(options = {}) {
       app.closed = true;
-      windows.delete(id);
+      app.closeOptions = options;
+      delete windows[id];
     },
   };
-  windows.set(id, app);
+  windows[id] = app;
   return app;
 }
 
-function makePage() {
-  const stored = { diceType: '2d6', rabbleStrength: 2 };
-  let settings = structuredClone(stored);
-  const v1Windows = new Map();
+function makePage({ storedSetting = true } = {}) {
+  const defaults = { diceType: '2d6', rabbleStrength: 2 };
+  let stored = structuredClone(defaults);
+  let settingStored = storedSetting;
+  const v1Windows = {};
   const v2Instances = new Map();
   const actors = new FakeCollection([['existing-actor', { id: 'existing-actor', name: 'Existing' }]]);
   const scenes = new FakeCollection([['existing-scene', { id: 'existing-scene', name: 'Existing' }]]);
@@ -65,12 +82,12 @@ function makePage() {
     },
     foundry: {
       applications: { instances: v2Instances },
+      appv1: { api: { Dialog: FakeDialog } },
       utils: { deepClone: value => structuredClone(value) },
     },
     game: {
       system: { id: 'ewhen-ng' },
       world: { id: 'ewhen-dev' },
-      collections: { actors, scenes, combats },
       actors,
       scenes,
       combats,
@@ -79,41 +96,57 @@ function makePage() {
         get(namespace, key) {
           assert.equal(namespace, 'ewhen-ng');
           assert.equal(key, 'allSettings');
-          return settings;
+          return stored;
         },
         async set(namespace, key, value) {
           assert.equal(namespace, 'ewhen-ng');
           assert.equal(key, 'allSettings');
-          page.setCalls.push(structuredClone(value));
-          settings = structuredClone(value);
+          settingStored = true;
+          stored = structuredClone(value);
+        },
+        storage: {
+          get(scope) {
+            assert.equal(scope, 'world');
+            return {
+              getSetting(key) {
+                assert.equal(key, 'ewhen-ng.allSettings');
+                if (!settingStored) return undefined;
+                return {
+                  key,
+                  async delete() {
+                    settingStored = false;
+                    stored = structuredClone(defaults);
+                  },
+                };
+              },
+            };
+          },
         },
       },
     },
-    ui: { windows: Object.fromEntries(v1Windows) },
+    ui: { windows: v1Windows },
     failures: {},
-    setCalls: [],
-    stored,
+    stored: defaults,
+    getSettings: () => stored,
+    getSettingStored: () => settingStored,
   };
-  // ApplicationV1's ui.windows is a plain object keyed by app id.
-  Object.defineProperty(page.ui, 'windows', {
-    value: new Proxy({}, {
-      get: (_target, id) => v1Windows.get(String(id)),
-      has: (_target, id) => v1Windows.has(String(id)),
-      ownKeys: () => [...v1Windows.keys()],
-      getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
-      set: (_target, id, value) => {
-        v1Windows.set(String(id), value);
-        return true;
-      },
-      deleteProperty: (_target, id) => {
-        return v1Windows.delete(String(id));
-      },
-    }),
-  });
-  return { page, stored, getSettings: () => settings, v1Windows, v2Instances, actors, scenes, combats, messages, initialWindow, initialInstance };
+  return {
+    page,
+    stored: defaults,
+    getSettings: () => stored,
+    getSettingStored: () => settingStored,
+    v1Windows,
+    v2Instances,
+    actors,
+    scenes,
+    combats,
+    messages,
+    initialWindow,
+    initialInstance,
+  };
 }
 
-test('cleanup restores settings, removes fixtures and messages and closes new V1 and V2 windows', async () => {
+test('cleanup restores settings, removes fixtures and owned messages and closes new V1 and V2 windows', async () => {
   const world = makePage();
   const { page, v1Windows, v2Instances } = world;
   const cleanup = createCleanup(page);
@@ -122,13 +155,13 @@ test('cleanup restores settings, removes fixtures and messages and closes new V1
   // Simulate a suite that changes settings, opens windows, creates fixtures and fails partway through.
   page.game.settings.set('ewhen-ng', 'allSettings', { ...cleanup.settings, rabbleStrength: 3 });
   const sheetWindow = makeWindow('actor-sheet-1', v1Windows);
-  const dialogWindow = makeWindow('dialog-1', v1Windows);
+  const dialogWindow = new FakeDialog('dialog-1', v1Windows);
   const settingsInstance = { id: 'settings-menu', closed: false, async close() { this.closed = true; v2Instances.delete('settings-menu'); } };
   v2Instances.set('settings-menu', settingsInstance);
   const actor = makeDocument(world.actors, 'actor-1', 'Smoke hero');
   const scene = makeDocument(world.scenes, 'scene-1', 'Smoke scene');
   const combat = makeDocument(world.combats, 'combat-1', 'Smoke combat');
-  world.messages.set('message-1', { id: 'message-1' });
+  world.messages.set('message-1', { id: 'message-1', isAuthor: true });
   tasks.push(cleanup.removeDocument('Actor', actor, 'hero actor'));
   tasks.push(cleanup.removeDocument('Scene', scene, 'combat scene'));
   tasks.push(cleanup.removeDocument('Combat', combat, 'combat'));
@@ -143,9 +176,11 @@ test('cleanup restores settings, removes fixtures and messages and closes new V1
   }
 
   assert.deepEqual(world.getSettings(), world.stored);
-  assert.deepEqual([...v1Windows.keys()], ['sidebar']);
+  assert.equal(world.getSettingStored(), true);
+  assert.deepEqual(Object.keys(v1Windows), ['sidebar']);
   assert.equal(sheetWindow.closed, true);
   assert.equal(dialogWindow.closed, true);
+  assert.deepEqual(sheetWindow.closeOptions, { force: true, animate: false });
   assert.equal(world.initialWindow.closed, false);
   assert.deepEqual([...v2Instances.keys()], ['sidebar-app']);
   assert.equal(settingsInstance.closed, true);
@@ -154,6 +189,48 @@ test('cleanup restores settings, removes fixtures and messages and closes new V1
   assert.deepEqual([...world.scenes.keys()], ['existing-scene']);
   assert.equal(world.combats.size, 0);
   assert.deepEqual([...world.messages.keys()], ['existing-message']);
+});
+
+test('cleanup removes only messages authored by the current user', async () => {
+  const world = makePage();
+  const cleanup = createCleanup(world.page);
+  world.messages.set('own-message', { id: 'own-message', isAuthor: true });
+  world.messages.set('other-message', { id: 'other-message', isAuthor: false });
+
+  await cleanup.removeMessages();
+
+  assert.deepEqual([...world.messages.keys()], ['existing-message', 'other-message']);
+});
+
+test('cleanup removes a setting record that did not exist before the suite', async () => {
+  const world = makePage({ storedSetting: false });
+  const cleanup = createCleanup(world.page);
+  assert.equal(world.getSettingStored(), false);
+
+  await world.page.game.settings.set('ewhen-ng', 'allSettings', { ...cleanup.settings, rabbleStrength: 3 });
+  assert.equal(world.getSettingStored(), true);
+
+  await cleanup.restoreSettings();
+
+  assert.equal(world.getSettingStored(), false);
+  assert.deepEqual(world.getSettings(), world.stored);
+});
+
+test('cleanup closes only suite-created V1 dialogs', async () => {
+  const world = makePage();
+  const preexisting = new FakeDialog('existing-dialog', world.v1Windows);
+  const cleanup = createCleanup(world.page);
+  const created = new FakeDialog('created-dialog', world.v1Windows);
+  const sheet = makeWindow('actor-sheet', world.v1Windows);
+
+  await cleanup.closeDialogs();
+
+  assert.equal(created.closed, true);
+  assert.equal(preexisting.closed, false);
+  assert.equal(sheet.closed, false);
+  assert.equal(world.v1Windows['existing-dialog'], preexisting);
+  assert.equal(world.v1Windows['created-dialog'], undefined);
+  assert.equal(world.v1Windows['actor-sheet'], sheet);
 });
 
 test('cleanup keeps reporting a recoverable fixture id when deletion fails or leaves the document', async () => {
@@ -210,7 +287,7 @@ test('cleanup failure still restores settings and removes other fixtures when ta
 test('cleanup reports message and window cleanup failures clearly', async () => {
   const world = makePage();
   const cleanup = createCleanup(world.page);
-  world.messages.set('message-1', { id: 'message-1' });
+  world.messages.set('message-1', { id: 'message-1', isAuthor: true });
   world.page.failures.deleteMessages = true;
   await assert.rejects(cleanup.removeMessages, /Could not remove interactive smoke chat messages message-1 in ewhen-dev: deleteDocuments failed/);
   world.page.failures.deleteMessages = false;
@@ -222,6 +299,6 @@ test('cleanup reports message and window cleanup failures clearly', async () => 
       throw new Error('close failed');
     },
   };
-  world.v1Windows.set('stuck-window', stuck);
+  world.v1Windows['stuck-window'] = stuck;
   await assert.rejects(cleanup.closeWindows, /Could not close interactive smoke windows in ewhen-dev: window stuck-window: close failed; window\(s\) still open: stuck-window/);
 });

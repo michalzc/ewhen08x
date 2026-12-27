@@ -40,19 +40,24 @@ test('a known single-PC reroll failure is skipped separately from checks', async
 });
 
 test('an unexpected single-PC reroll error is thrown as a regression', async () => {
-  const { checks, skipped, context } = recorder();
-  const combat = {
-    async rollInitiative() {
-      throw new Error('unexpected reroll regression');
-    },
-  };
+  for (const failure of [new Error('unexpected reroll regression'), 0]) {
+    const { checks, skipped, context } = recorder();
+    const combat = {
+      async rollInitiative() {
+        throw failure;
+      },
+    };
 
-  await assert.rejects(
-    rerollPcInitiative(context, 'combat:rolled:rerollPC', combat, 'combatant-1'),
-    /unexpected reroll regression/,
-  );
-  assert.deepEqual(checks, []);
-  assert.deepEqual(skipped, {});
+    let caught;
+    try {
+      await rerollPcInitiative(context, 'combat:rolled:rerollPC', combat, 'combatant-1');
+    } catch (error) {
+      caught = error;
+    }
+    assert.equal(caught, failure);
+    assert.deepEqual(checks, []);
+    assert.deepEqual(skipped, {});
+  }
 });
 
 test('a fixed single-PC reroll records a passing check instead of a known failure', async () => {

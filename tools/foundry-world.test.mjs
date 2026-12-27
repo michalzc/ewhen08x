@@ -4,18 +4,24 @@ import { test } from 'node:test';
 
 const flake = await readFile(new URL('../flake.nix', import.meta.url), 'utf8');
 
-function nixString(source, name) {
+function nixAssignment(source, name) {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = source.match(new RegExp(`^[ \\t]*${escaped}\\s*=\\s*"([^"]+)"\\s*;`, 'm'));
+  const match = source.match(new RegExp(`^[ \\t]*${escaped}\\s*=\\s*(.+?)\\s*;`, 'm'));
   assert.ok(match, `flake.nix assigns ${name}`);
   return match[1];
 }
 
+function nixString(source, name) {
+  const value = nixAssignment(source, name);
+  const match = value.match(/^"([^"]*)"$/);
+  assert.ok(match, `flake.nix assigns a string to ${name}`);
+  return match[1];
+}
+
 function nixStringList(source, name) {
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = source.match(new RegExp(`^[ \\t]*${escaped}\\s*=\\s*\\[([^\\]]*)\\]\\s*;`, 'm'));
-  assert.ok(match, `flake.nix assigns ${name}`);
-  return [...match[1].matchAll(/"([^"]+)"/g)].map(item => item[1]);
+  const value = nixAssignment(source, name);
+  assert.match(value, /^\[[^\]]*\]$/, `flake.nix assigns a list to ${name}`);
+  return [...value.matchAll(/"([^"]+)"/g)].map(item => item[1]);
 }
 
 test('shared browser suites only run in the ewhen-dev world', () => {
