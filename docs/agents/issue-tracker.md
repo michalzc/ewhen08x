@@ -1,15 +1,17 @@
 # Issue tracker: Backlog.md
 
-Tasks and specs are Markdown files in `backlog/`, managed with the `backlog`
-command from the development shell. Code and pull requests are on GitHub
-(`michalzc/ewhen08x`), managed with `gh`.
+Tasks live in `backlog/`, managed with the `backlog` command from the
+development shell. Code and pull requests are on GitHub (`michalzc/ewhen08x`),
+managed with `gh`.
 
 Run `backlog agent-instructions` first. Its guides cover creating, executing and
 finishing tasks. This page adds only what is specific to this project.
 
 Commit task changes together with the work they describe. The repository is also
-a project of the workspace in `../foundry-projects-workspace`. Dependencies work
-only within one project, so read the description for blockers in other projects.
+a project of the workspace in `../foundry-projects-workspace`; specs written as
+`Workspace .::doc-N` live in its `backlog/docs/`, and workspace tasks in its
+`backlog/tasks/`. Dependencies work only within one project, so read the
+description for blockers in other projects.
 
 ## Numbers
 
