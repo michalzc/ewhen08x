@@ -30,6 +30,9 @@ finds the task for #24. Work from the task; the GitHub issues are the old copies
 - "Fetch the relevant ticket" means `backlog task view EW-N`.
 - "Close the ticket" means set it to Done on the topic branch, so it reaches
   `master` with the work.
+- A task whose `## Blocked by` section names another project's task gets
+  `ready-for-agent` only once that task is Done and merged. Until then it has no
+  triage label: skip it in triage, because it is blocked, not untriaged.
 
 Single-quote text that contains backticks, and use real newlines in multi-line
 values.
