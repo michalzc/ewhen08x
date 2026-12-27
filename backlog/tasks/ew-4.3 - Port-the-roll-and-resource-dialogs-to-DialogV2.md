@@ -4,6 +4,9 @@ title: Port the roll and resource dialogs to DialogV2
 status: To Do
 assignee: []
 created_date: '2026-12-26T23:21:51Z'
+updated_date: '2026-12-27T00:14:02Z'
+field_updated_at:
+  content: '2026-12-27T00:14:02.361Z'
 labels:
   - ready-for-agent
 dependencies: []
@@ -64,3 +67,18 @@ The system opens four kinds of App V1 `Dialog`:
 - [ ] #5 Closing any dialog without a button does nothing and throws nothing.
 - [ ] #6 `tools/template-contract.test.mjs` passes unchanged, along with `npm run lint`, `npm test` and `npm run build`.
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @codex
+created: 2026-12-27T00:14:02Z
+
+---
+
+Workspace .::doc-1 (December 2026 tooling review)
+
+Preserve legacy form reads during the DialogV2 port. Check confirm and cancel behavior for rolls and resource changes. Keep the plain data conversion in EW-8.
+
+---
+<!-- COMMENTS:END -->

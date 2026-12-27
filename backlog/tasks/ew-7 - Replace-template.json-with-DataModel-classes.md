@@ -4,6 +4,9 @@ title: Replace template.json with DataModel classes
 status: To Do
 assignee: []
 created_date: '2026-12-26T23:21:56Z'
+updated_date: '2026-12-27T00:14:02Z'
+field_updated_at:
+  content: '2026-12-27T00:14:02.518Z'
 labels:
   - needs-triage
 dependencies: []
@@ -36,3 +39,18 @@ Define the actor types (`character`, `vehicle`) and item types (`career`, `trait
 - Split out of EW-4 (#18) at triage: it is a data change, not a UI one.
 - Open questions for triage: does it go before or after EW-4 (#18)? Does it need a migration for existing actors and items, for example the attribute ranks that equipped armor writes straight into stored data? Do existing fields keep their types?
 <!-- SECTION:DESCRIPTION:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @codex
+created: 2026-12-27T00:14:02Z
+
+---
+
+Workspace .::doc-1 (December 2026 tooling review)
+
+Borrow migration cases from OpenQuest for embedded items and unlinked token deltas. Verify partial updates preserve absent fields and repeat migration leaves data unchanged.
+
+---
+<!-- COMMENTS:END -->

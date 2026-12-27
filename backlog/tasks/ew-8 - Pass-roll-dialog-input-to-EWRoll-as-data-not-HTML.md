@@ -4,6 +4,9 @@ title: Pass roll dialog input to EWRoll as data, not HTML
 status: To Do
 assignee: []
 created_date: '2026-12-26T23:21:58Z'
+updated_date: '2026-12-27T00:14:02Z'
+field_updated_at:
+  content: '2026-12-27T00:14:02.673Z'
 labels:
   - needs-triage
 dependencies:
@@ -38,3 +41,18 @@ The dialog turns its form into a plain options object (attribute, combat attribu
 - Blocked by the dialog port.
 - Must not change behavior: the same inputs give the same roll and chat card.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @codex
+created: 2026-12-27T00:14:02Z
+
+---
+
+Workspace .::doc-1 (December 2026 tooling review)
+
+After EW-4.3, follow the OpenQuest roll dialog pattern. Read the form once in the dialog and pass plain options to roll and resource logic. Compare formulas, chat cards and cancellation with existing behavior and test without a DOM.
+
+---
+<!-- COMMENTS:END -->
