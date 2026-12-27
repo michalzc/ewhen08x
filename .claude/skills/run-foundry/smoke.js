@@ -14,7 +14,18 @@ async () => {
     return value;
   };
   for (let i = 0; i < 120 && !globalThis.game?.ready; i++) await wait(500);
-  if (!game.ready) return { ready: false };
+  // Refuse an unintended session before touching console, window listeners, settings or documents.
+  const g = globalThis.game;
+  const refuse = (reason, actual, expected) => ({
+    refused: `${reason}: actual ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`,
+    actual,
+    expected
+  });
+  if (g?.ready !== true) return { ready: false, ...refuse('not ready: game.ready', g?.ready, true) };
+  if (g.release?.generation !== 14) return refuse('wrong Foundry generation: game.release.generation', g.release?.generation, 14);
+  if (g.world?.id !== 'ewhen-dev') return refuse('wrong world: game.world.id', g.world?.id, 'ewhen-dev');
+  if (g.system?.id !== 'ewhen-ng') return refuse('wrong system: game.system.id', g.system?.id, 'ewhen-ng');
+  if (g.user?.isGM !== true) return refuse('not a GM: game.user.isGM', g.user?.isGM, true);
 
   const origError = console.error;
   console.error = (...args) => {
