@@ -45,7 +45,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Issue tracker
 
-Issues live in GitHub Issues on `michalzc/ewhen08x`, managed with the `gh` CLI. Read `docs/agents/issue-tracker.md` before any `gh issue` or `gh pr` command: off a TTY, `gh issue view --comments` hides the issue body, and a PR body must name the issues it closes.
+Tasks and specs live in Backlog.md (`backlog/`); pull requests are on GitHub. Read `docs/agents/issue-tracker.md` before creating a task or pull request, or when you meet a `#N` reference.
 
 ### Triage labels
 
