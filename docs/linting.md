@@ -33,6 +33,13 @@ Every lint script runs with `--max-warnings 0`: a warning fails like an error.
 
 - `handlebars/valid-syntax`: every template must parse with the Handlebars parser, so a broken `{{#if}}` fails lint
   instead of failing when the sheet renders.
+- `handlebars/input-shows-named-field`: an `<input>` saves to the field its `name` gives, so a fixed `system.*` name
+  with a simple `{{path}}` value must refer to the same field (the leading `system.` is optional on the value, since
+  sheet templates expose system fields at the context root). It reports the input's location with the saved name and
+  the shown value, catching fields copied from a sibling. Legacy dialog inputs (id-only, or non-system names such as
+  settings menus and the document `name` field), dynamic names containing `{{`, and inputs whose value is missing,
+  static or a helper expression (checkboxes, `value="0"`, `{{proper ...}}`) are skipped. Only `<input>` tags are
+  checked, not `<select>` or `<textarea>`.
 - `@html-eslint`: no duplicate attributes, no duplicate ids, required closing tags, `alt` on every `img` (empty for
   decorative icons next to a visible name), no obsolete tags, double-quoted attributes.
 
