@@ -13,6 +13,7 @@ outdated).
 | `npm run lint:styles` | `src/**/*.css` | `stylelint.config.js` |
 | `npm run lint:fix` | autofixes JavaScript and templates, then checks styles | |
 | `npm test` | `tools/*.test.mjs` with `node --test` | |
+| `npm run check:translations` | Translation catalog coverage, keys and placeholders | `tools/translations.mjs` |
 
 Every lint script runs with `--max-warnings 0`: a warning fails like an error.
 
@@ -32,6 +33,14 @@ Every lint script runs with `--max-warnings 0`: a warning fails like an error.
 
 - `handlebars/valid-syntax`: every template must parse with the Handlebars parser, so a broken `{{#if}}` fails lint
   instead of failing when the sheet renders.
+- `handlebars/input-shows-named-field`: an `<input>` saves to the field its `name` gives, so a fixed `system.*` name
+  with a simple `{{path}}` value must refer to the same field name: the final path segment of the name and of the
+  value path must match. Comparing only the last segment accepts equivalent paths such as `{{foo}}`, `{{system.foo}}`,
+  `{{this.foo}}`, `{{@root.foo}}`, `{{actor.system.foo}}` and context-relative bindings inside `{{#with}}` blocks;
+  it does not compare parent paths. It reports the input's location with the saved name and the shown value. Legacy
+  dialog inputs (id-only, or non-system names such as settings menus and the document `name` field), dynamic names
+  containing `{{`, and inputs whose value is missing, static or a helper expression (checkboxes, `value="0"`,
+  `{{proper ...}}`) are skipped. Only `<input>` tags are checked, not `<select>` or `<textarea>`.
 - `@html-eslint`: no duplicate attributes, no duplicate ids, required closing tags, `alt` on every `img` (empty for
   decorative icons next to a visible name), no obsolete tags, double-quoted attributes.
 
@@ -59,6 +68,16 @@ Every `eslint-disable` comment states why, after `--`: a reason or an issue refe
 `tools/vite-plugin-system-meta.test.mjs` copies the sources into a temporary directory and runs the real `vite build`.
 It checks that the build emits `system.json`, `template.json` and every language file unchanged in content, and that
 malformed source JSON fails the build without emitting it.
+
+## Translation audit
+
+`npm run check:translations` runs `tools/check-translations.mjs`, an offline report over the language catalogs declared
+in `src/system.json` with English as the reference. Nested translation groups are flattened to dotted keys, and every
+leaf value must be a string. Per language it prints coverage, missing keys, extra keys and `{placeholder}` differences,
+and exits non-zero for an unbaselined missing or extra key, a placeholder mismatch or a stale baseline entry (the
+error names the language and key). Intentional existing French fallback is recorded in
+`tools/translations-baseline.json`; remove an entry once its key is translated, because a leftover allowance is an
+error. `npm test` runs the same audit against the real catalogs through `tools/translations.test.mjs`.
 
 ## Formatting commits
 
