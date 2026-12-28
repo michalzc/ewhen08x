@@ -28,7 +28,8 @@ async function project(t) {
   return root;
 }
 
-async function stopProcess(child, graceMs = 5000) {
+async function stopProcess(child) {
+  const graceMs = 5000;
   if (!child || child.exitCode !== null || child.signalCode !== null) return;
   const exited = once(child, 'exit');
   child.kill('SIGTERM');
@@ -139,6 +140,14 @@ test('build fails on malformed source JSON and does not emit it', { timeout: 300
   assert.equal(await exists(join(root, 'build/template.json')), false);
 });
 
+test('build fails when the language directory is missing', { timeout: 30000 }, async t => {
+  const root = await project(t);
+  await rm(join(root, 'src', 'lang'), { recursive: true });
+  const { code, output } = await build(root);
+  assert.notEqual(code, 0, output);
+  assert.equal(await exists(join(root, 'build/lang')), false);
+});
+
 test('watch builds add, rename, delete and atomically replace JSON catalogs, template.json and system.json', { timeout: 60000 }, async t => {
   const project = await watchProject(t);
   const { root, built } = project;
@@ -167,19 +176,13 @@ test('watch builds add, rename, delete and atomically replace JSON catalogs, tem
   await project.change(() => replaceAtomically(langSource('en.json'), JSON.stringify(enReplaced)));
   assert.equal((await readBuilt('lang/en.json'))['EW.watch.atomic'], 'replaced');
 
-  const system = await readJson(join(root, 'src', 'system.json'));
-  await project.change(() => replaceAtomically(
-    join(root, 'src', 'system.json'),
-    JSON.stringify({ ...system, watchMarker: 'replaced' }),
-  ));
-  assert.equal((await readBuilt('system.json')).watchMarker, 'replaced');
-
   const template = await readJson(join(root, 'src', 'template.json'));
-  await project.change(() => replaceAtomically(
-    join(root, 'src', 'template.json'),
-    JSON.stringify({ ...template, watchMarker: 'replaced' }),
-  ));
-  assert.equal((await readBuilt('template.json')).watchMarker, 'replaced');
+  for (const name of ['system.json', 'template.json']) {
+    const path = join(root, 'src', name);
+    const original = await readJson(path);
+    await project.change(() => replaceAtomically(path, JSON.stringify({ ...original, watchMarker: 'replaced' })));
+    assert.equal((await readBuilt(name)).watchMarker, 'replaced');
+  }
 
   // A normal edit after atomic replacements still rebuilds the watched inputs.
   await project.change(() => writeFile(
@@ -256,23 +259,27 @@ const LIVE_FILES = [
   'templates/actor/charactersheet.hbs',
 ];
 
-async function snapshotBuild(built, buildRoot) {
+async function snapshotBuild(project) {
+  const { root, built } = project;
   return {
-    entries: (await readdir(buildRoot)).sort(),
+    entries: (await readdir(join(root, 'build'))).sort(),
     lang: (await readdir(built('lang'))).sort(),
     files: Object.fromEntries(await Promise.all(LIVE_FILES.map(async name => [name, await readFile(built(name), 'utf8')]))),
   };
+}
+
+async function assertFailedBuildKeepsOutput(project, action) {
+  const before = await snapshotBuild(project);
+  await project.fail(action);
+  assert.deepEqual(await snapshotBuild(project), before);
 }
 
 test('watch builds keep live output after failed builds and recover on the next valid edit', { timeout: 60000 }, async t => {
   const project = await watchProject(t);
   const { root, built } = project;
   await project.start();
-  const buildRoot = join(root, 'build');
   const badCatalog = join(root, 'src', 'lang', 'bad.json');
-  let before = await snapshotBuild(built, buildRoot);
-  await project.fail(() => writeFile(badCatalog, '{"broken": ['));
-  assert.deepEqual(await snapshotBuild(built, buildRoot), before);
+  await assertFailedBuildKeepsOutput(project, () => writeFile(badCatalog, '{"broken": ['));
   await assert.rejects(stat(built('lang/bad.json')), { code: 'ENOENT' });
   await project.change(() => writeFile(badCatalog, JSON.stringify({ fixed: true })));
   assert.deepEqual(await readJson(built('lang/bad.json')), { fixed: true });
@@ -283,17 +290,13 @@ test('watch builds keep live output after failed builds and recover on the next 
 
   const templateSource = join(root, 'src', 'template.json');
   const originalTemplate = await readFile(templateSource, 'utf8');
-  before = await snapshotBuild(built, buildRoot);
-  await project.fail(() => writeFile(templateSource, '{"broken": ['));
-  assert.deepEqual(await snapshotBuild(built, buildRoot), before);
+  await assertFailedBuildKeepsOutput(project, () => writeFile(templateSource, '{"broken": ['));
   await project.change(() => writeFile(templateSource, originalTemplate));
   assert.deepEqual(await readJson(built('template.json')), JSON.parse(originalTemplate));
 
   const entry = join(root, 'src', 'module', 'ewhen.js');
   const originalEntry = await readFile(entry, 'utf8');
-  before = await snapshotBuild(built, buildRoot);
-  await project.fail(() => writeFile(entry, 'export const = ;\n'));
-  assert.deepEqual(await snapshotBuild(built, buildRoot), before);
+  await assertFailedBuildKeepsOutput(project, () => writeFile(entry, 'export const = ;\n'));
   await project.change(() => writeFile(entry, originalEntry));
   assert.ok((await readFile(built('module/ewhen.js'), 'utf8')).includes('Initializing Everywhen System'));
   const final = join(root, 'src', 'lang', 'final.json');

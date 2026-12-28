@@ -14,10 +14,11 @@ export function systemMeta() {
   let langDir;
   let emitted = [];
 
-  const langFiles = async () => {
-    try { return (await readdir(langDir)).filter(name => name.endsWith('.json')); }
-    catch (error) { if (error.code === 'ENOENT') return []; throw error; }
-  };
+  const readAsset = async (fileName, path) => ({
+    type: 'asset',
+    fileName,
+    source: await normalized(path),
+  });
 
   return {
     name: 'system-meta',
@@ -27,29 +28,17 @@ export function systemMeta() {
       langDir = join(srcDir, 'lang');
     },
     async buildStart() {
+      const catalogs = (await readdir(langDir)).filter(name => name.endsWith('.json'));
       // Watch the directories so new and deleted assets also rebuild.
       if (publicDir) this.addWatchFile(publicDir);
       this.addWatchFile(langDir);
       for (const name of MANIFESTS) this.addWatchFile(join(srcDir, name));
       // Register every input before validating, so a failed build can recover.
-      const catalogs = await langFiles();
       for (const name of catalogs) this.addWatchFile(join(langDir, name));
       // Read and validate before Vite empties outDir, so a failed build leaves live output alone.
       const nextEmitted = [];
-      for (const name of MANIFESTS) {
-        nextEmitted.push({
-          type: 'asset',
-          fileName: name,
-          source: await normalized(join(srcDir, name)),
-        });
-      }
-      for (const name of catalogs) {
-        nextEmitted.push({
-          type: 'asset',
-          fileName: `lang/${name}`,
-          source: await normalized(join(langDir, name)),
-        });
-      }
+      for (const name of MANIFESTS) nextEmitted.push(await readAsset(name, join(srcDir, name)));
+      for (const name of catalogs) nextEmitted.push(await readAsset(`lang/${name}`, join(langDir, name)));
       emitted = nextEmitted;
     },
     generateBundle() {
