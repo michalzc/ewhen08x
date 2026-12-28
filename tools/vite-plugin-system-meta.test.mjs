@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
 import { access, cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { runNodeScript } from './test-process.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const EMITTED = ['system.json', 'template.json', 'lang/en.json', 'lang/fr.json'];
@@ -22,14 +21,11 @@ async function project(t) {
 }
 
 async function build(root) {
-  const env = { ...process.env };
-  delete env.NODE_TEST_CONTEXT;
-  const child = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'build'], { cwd: root, env });
-  let output = '';
-  child.stdout.on('data', chunk => output += chunk);
-  child.stderr.on('data', chunk => output += chunk);
-  const [code] = await once(child, 'exit');
-  return { code, output };
+  const { code, stdout, stderr } = await runNodeScript(join(ROOT, 'node_modules/vite/bin/vite.js'), {
+    args: ['build'],
+    cwd: root,
+  });
+  return { code, output: stdout + stderr };
 }
 
 const exists = path => access(path).then(() => true, () => false);

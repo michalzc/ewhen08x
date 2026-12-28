@@ -1,11 +1,6 @@
 import Handlebars from 'handlebars';
 
-const INPUT_TAG = /<input\b[^>]*>/g;
-const NAME_ATTRIBUTE = /\bname="([^"]*)"/;
-const SINGLE_EXPRESSION_VALUE = /\bvalue="\{\{\s*([\w.@]+)\s*\}\}"/;
-
-// Sheet templates expose `system` fields at the context root, so `system.foo` saves `{{foo}}`.
-const normalizePath = (path) => path.replace(/^system\./, '');
+const SIMPLE_VALUE = /^\{\{\s*([\w.@-]+)\s*\}\}$/;
 
 // HTML ESLint checks markup but treats template expressions as opaque text.
 export default {
@@ -23,21 +18,25 @@ export default {
       },
       create(context) {
         return {
-          Program() {
-            const { text } = context.sourceCode;
-            for (const tag of text.matchAll(INPUT_TAG)) {
-              const name = tag[0].match(NAME_ATTRIBUTE)?.[1];
-              const value = tag[0].match(SINGLE_EXPRESSION_VALUE)?.[1];
-              // Document fields only (dialog inputs are not saved to a document), and only a fixed field name.
-              if (!name?.startsWith('system.') || name.includes('{{') || !value) continue;
-              const field = normalizePath(name);
-              if (field === normalizePath(value)) continue;
-              context.report({
-                loc: context.sourceCode.getLocFromIndex(tag.index),
-                messageId: 'mismatch',
-                data: { name, value, field },
-              });
-            }
+          Tag(node) {
+            if (node.name !== 'input') return;
+            const attributes = new Map(
+              node.attributes.map(attribute => [attribute.key.value, attribute.value?.value]),
+            );
+            const name = attributes.get('name');
+            const value = attributes.get('value');
+            // Document fields only (dialog inputs are not saved to a document), and only a fixed field name.
+            if (typeof name !== 'string' || !name.startsWith('system.') || name.includes('{{')) return;
+            if (typeof value !== 'string') return;
+            const shown = value.match(SIMPLE_VALUE)?.[1];
+            if (!shown) return;
+            const field = name.split('.').at(-1);
+            if (shown.split('.').at(-1) === field) return;
+            context.report({
+              node,
+              messageId: 'mismatch',
+              data: { name, value: shown, field },
+            });
           },
         };
       },

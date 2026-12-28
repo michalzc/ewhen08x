@@ -22,26 +22,74 @@ test('a mismatched simple field binding fails with its location and field names'
   assert.match(messages[0].message, /"foo"/);
 });
 
-test('a mismatch under the same leaf fails with the full expected field path', async () => {
-  const messages = await ruleMessages(
+test('comparison uses the final path segment', async () => {
+  const matching = await ruleMessages(
     '<form>\n  <input type="text" name="system.main_attributes.mind.rank" value="{{main_attributes.agility.rank}}">\n</form>\n',
   );
-  assert.equal(messages.length, 1);
-  assert.match(messages[0].message, /"system\.main_attributes\.mind\.rank"/);
-  assert.match(messages[0].message, /"main_attributes\.agility\.rank"/);
-  assert.match(messages[0].message, /"main_attributes\.mind\.rank"/);
+  assert.deepEqual(matching, []);
+
+  const mismatching = await ruleMessages(
+    '<form>\n  <input type="text" name="system.main_attributes.mind.rank" value="{{main_attributes.agility.agility}}">\n</form>\n',
+  );
+  assert.equal(mismatching.length, 1);
+  assert.match(mismatching[0].message, /"system\.main_attributes\.mind\.rank"/);
+  assert.match(mismatching[0].message, /"main_attributes\.agility\.agility"/);
+  assert.match(mismatching[0].message, /"rank"/);
 });
 
-test('matching simple and nested bindings pass', async () => {
+test('matching simple, nested, equivalent-root and context-relative bindings pass', async () => {
   const messages = await ruleMessages([
     '<form>',
     '  <input type="text" name="system.foo" value="{{foo}}">',
     '  <input type="text" name="system.foo" value="{{system.foo}}">',
+    '  <input type="text" name="system.foo" value="{{this.foo}}">',
+    '  <input type="text" name="system.foo" value="{{@root.foo}}">',
+    '  <input type="text" name="system.foo" value="{{actor.system.foo}}">',
     '  <input type="text" name="system.resources.lifeblood.misc_lfb" value="{{resources.lifeblood.misc_lfb}}">',
+    '  {{#with main_attributes.mind}}',
+    '    <input type="text" name="system.main_attributes.mind.rank" value="{{rank}}">',
+    '  {{/with}}',
     '</form>',
     '',
   ].join('\n'));
   assert.deepEqual(messages, []);
+});
+
+test('only exact name and value attributes are read', async () => {
+  const ignored = await ruleMessages([
+    '<form>',
+    '  <input data-name="system.bar" name="system.foo" value="{{foo}}">',
+    '  <input data-name="system.foo" id="dialog" value="{{bar}}">',
+    '</form>',
+    '',
+  ].join('\n'));
+  assert.deepEqual(ignored, []);
+
+  const mismatch = await ruleMessages('<input data-value="{{foo}}" name="system.foo" value="{{bar}}">');
+  assert.equal(mismatch.length, 1);
+  assert.match(mismatch[0].message, /"system\.foo"/);
+  assert.match(mismatch[0].message, /"bar"/);
+  assert.match(mismatch[0].message, /"foo"/);
+});
+
+test('attribute spacing, quoted angle brackets, comments and hyphen paths are handled', async () => {
+  const messages = await ruleMessages([
+    '<form>',
+    '  <input name = "system.foo" value = "{{bar}}">',
+    '  <input title="a > b" name="system.foo" value="{{bar}}">',
+    '  <input name="system.foo" value="{{other-field}}">',
+    '  <!-- <input name="system.foo" value="{{bar}}"> -->',
+    '  <input name="system.other-field" value="{{other-field}}">',
+    '</form>',
+    '',
+  ].join('\n'));
+  assert.equal(messages.length, 3);
+  for (const message of messages) {
+    assert.equal(message.ruleId, RULE);
+    assert.match(message.message, /"system\.foo"/);
+  }
+  assert.deepEqual(messages.map(message => message.line), [2, 3, 4]);
+  assert.match(messages[2].message, /"other-field"/);
 });
 
 test('dynamic field names pass', async () => {

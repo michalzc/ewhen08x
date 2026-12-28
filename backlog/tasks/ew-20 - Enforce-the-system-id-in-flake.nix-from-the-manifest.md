@@ -5,17 +5,19 @@ status: Done
 assignee:
   - '@implementer'
 created_date: '2026-12-27T19:44:54Z'
-updated_date: '2026-12-28T01:02:47Z'
+updated_date: '2026-12-28T01:15:31Z'
 field_updated_at:
   status: '2026-12-28T01:02:47.209Z'
   assignee: '2026-12-28T01:01:55.370Z'
-  content: '2026-12-28T01:02:47.209Z'
+  content: '2026-12-28T01:15:31.651Z'
 labels:
   - ready-for-agent
 milestone: m-0
 dependencies: []
 modified_files:
   - tools/system-id.test.mjs
+  - tools/nix-source.mjs
+  - tools/foundry-world.test.mjs
 priority: high
 type: task
 ordinal: 23000
@@ -62,10 +64,14 @@ Verify with npm test and npm run lint, finalize the ticket, commit, and merge th
 - Added mutation tests against copies of the real flake.nix that assert each mutation changes the text and fails with a clear message: hard-coded binding literal, hard-coded packageId, hard-coded settings namespace, wrong binding in packageId/settings, wrong manifest path and wrong field. Added a positive fixture with a differently named binding and multiline formatting.
 - Updated the file header comment to mention flake.nix; flake.nix already complied and was left unchanged.
 Verification: npm test (43 pass, 0 fail), npm run lint (js, templates, styles all pass).
+
+Review fixes: extracted shared tools/nix-source.mjs (string-preserving Nix comment stripping with line structure plus multiline assignment/string/string-list extraction) used by foundry-world.test.mjs and system-id.test.mjs; flakeSystemId strips comments before all checks, rejects the literal manifest id in active code, requires exactly one manifest-derived binding not reassigned or shadowed, exactly one packageId referencing that binding and exactly one settings list whose entries all derive from that binding namespace and include ${name}.allSettings; negative tests mutate a self-contained VALID_FLAKE fixture (including shadowing, comments, hard-coded/mixed settings) while live-flake and alternate-binding multiline checks stay positive.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 tools/system-id.test.mjs now statically verifies that flake.nix derives the system id from src/system.json and uses that binding for packageId and the test settings namespace ("${binding}.allSettings"). Mutation tests prove hard-coded manifest ids, wrong bindings, wrong manifest paths and wrong fields fail, while the current flake and a differently named multiline fixture pass. flake.nix already complied and was unchanged. Verified with npm test (43 passing) and npm run lint.
+
+Review fixes extracted shared Nix source helpers into tools/nix-source.mjs, hardened flake.nix checks to strip comments, reject active manifest-id literals, require one non-shadowed manifest binding plus binding-derived packageId and settings entries, and replaced exact live-flake mutations with self-contained fixture mutations.
 <!-- SECTION:FINAL_SUMMARY:END -->

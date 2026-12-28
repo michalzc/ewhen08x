@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { auditTranslations, REFERENCE_LANGUAGE } from './translations.mjs';
+import { auditTranslations, formatPlaceholderComparison, REFERENCE_LANGUAGE } from './translations.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
@@ -10,18 +10,14 @@ async function readJson(path) {
   return JSON.parse(await readFile(path, 'utf8'));
 }
 
-function formatTokens(tokens) {
-  return tokens.length === 0 ? '(none)' : tokens.join(' ');
-}
-
-function printKeys(lines, label, keys, allowed) {
-  lines.push(`  ${label} (${keys.length}):`);
-  if (keys.length === 0) {
+function printKeys(lines, label, entries) {
+  lines.push(`  ${label} (${entries.length}):`);
+  if (entries.length === 0) {
     lines.push('    (none)');
     return;
   }
-  for (const key of keys) {
-    lines.push(`    ${key}${allowed.has(key) ? ' (baselined)' : ''}`);
+  for (const { key, baselined } of entries) {
+    lines.push(`    ${key}${baselined ? ' (baselined)' : ''}`);
   }
 }
 
@@ -35,26 +31,22 @@ const report = auditTranslations(catalogs, baseline);
 
 const lines = [`Translation audit (reference: ${REFERENCE_LANGUAGE})`, ''];
 for (const [language, result] of Object.entries(report.languages)) {
-  const allowed = baseline[language] ?? {};
   lines.push(`${language}:`);
   lines.push(`  coverage: ${result.coverage}`);
-  printKeys(lines, 'missing keys', result.missing, new Set(allowed.missing ?? []));
-  printKeys(lines, 'extra keys', result.extra, new Set(allowed.extra ?? []));
+  printKeys(lines, 'missing keys', result.missing);
+  printKeys(lines, 'extra keys', result.extra);
   lines.push(`  placeholder differences (${result.placeholders.length}):`);
   if (result.placeholders.length === 0) {
     lines.push('    (none)');
   } else {
     for (const { key, reference, translation } of result.placeholders) {
-      lines.push(
-        `    ${key}: ${REFERENCE_LANGUAGE} ${formatTokens(reference)}`
-        + ` != ${language} ${formatTokens(translation)}`,
-      );
+      lines.push(`    ${key}: ${formatPlaceholderComparison(language, reference, translation)}`);
     }
   }
   lines.push('');
 }
 if (report.staleBaseline.length > 0) {
-  lines.push('Stale baseline entries (informational):');
+  lines.push('Stale baseline entries:');
   for (const entry of report.staleBaseline) lines.push(`  ${entry}`);
   lines.push('');
 }
