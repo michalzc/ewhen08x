@@ -14,6 +14,7 @@
     "lint:styles": "stylelint \"src/**/*.css\" --max-warnings 0",
     "lint:fix": "npm run lint:js -- --fix && npm run lint:templates -- --fix && npm run lint:styles",
     "test": "node --test \"tools/*.test.mjs\"",
+    "check:translations": "node tools/check-translations.mjs",
     "build": "vite build",
     "dev": "vite build --watch",
     "clean": "node tools/clean.mjs",
