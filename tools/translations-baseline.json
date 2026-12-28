@@ -1,0 +1,47 @@
+{
+  "fr": {
+    "missing": [
+      "EW.SETTINGS.2d10",
+      "EW.SETTINGS.2d12",
+      "EW.SETTINGS.2d6",
+      "EW.SETTINGS.3d6",
+      "EW.SETTINGS.DiceType",
+      "EW.SETTINGS.DiceTypeDesc",
+      "EW.SETTINGS.InitAttribute",
+      "EW.SETTINGS.InitAttributeDesc",
+      "EW.SETTINGS.InitCombat",
+      "EW.SETTINGS.InitCombatDesc",
+      "EW.SETTINGS.MENU.custname",
+      "EW.SETTINGS.MENU.customName",
+      "EW.SETTINGS.MENU.defaultAttNames",
+      "EW.SETTINGS.MENU.defaultGameTermNames",
+      "EW.SETTINGS.MENU.genlabel",
+      "EW.SETTINGS.MENU.initlabel",
+      "EW.SETTINGS.MENU.menuhint",
+      "EW.SETTINGS.MENU.menulabel",
+      "EW.SETTINGS.MENU.menuname",
+      "EW.SETTINGS.MENU.tracklabel",
+      "EW.SETTINGS.PriorityToggle",
+      "EW.SETTINGS.SingleDieInit",
+      "EW.SETTINGS.SingleDieInitDesc",
+      "EW.SETTINGS.defenseLink",
+      "EW.SETTINGS.defenseLinkDesc",
+      "EW.SETTINGS.initLink",
+      "EW.SETTINGS.initLinkDesc",
+      "EW.SETTINGS.meleeLink",
+      "EW.SETTINGS.meleeLinkDesc",
+      "EW.SETTINGS.rangedLink",
+      "EW.SETTINGS.rangedLinkDesc",
+      "EW.attribute.resource.psionics",
+      "EW.game_term.bd.abbrev",
+      "EW.game_term.pd.abbrev",
+      "EW.general_term.default",
+      "EW.general_term.no",
+      "EW.general_term.yes"
+    ],
+    "extra": [
+      "EW.game_term.bonusdice.abbrev",
+      "EW.game_term.penaltydice.abbrev"
+    ]
+  }
+}
