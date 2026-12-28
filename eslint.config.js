@@ -36,11 +36,11 @@ export default [
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['src/**/*.{js,mjs}'],
+    files: ['src/**/*.{js,mjs}', 'tests/foundry/**/*.mjs'],
     languageOptions: {
       globals: {
         ...globals.browser,
-        // Foundry globals used by the system; extend this list as APIs are adopted.
+        // Foundry globals used by the system and browser suites; extend this list as APIs are adopted.
         Hooks: 'readonly',
         foundry: 'readonly',
         game: 'readonly',
@@ -62,24 +62,6 @@ export default [
         $: 'readonly',
         renderTemplate: 'readonly',
         loadTemplates: 'readonly',
-      },
-    },
-  },
-  {
-    // Scripts the agent evaluates in the Foundry page (the run-foundry skill).
-    files: ['.claude/skills/**/*.js'],
-    languageOptions: {
-      globals: {
-        ...globals.browser,
-        Hooks: 'readonly',
-        foundry: 'readonly',
-        game: 'readonly',
-        ui: 'readonly',
-        CONFIG: 'readonly',
-        Actor: 'readonly',
-        Scene: 'readonly',
-        Combat: 'readonly',
-        ChatMessage: 'readonly',
       },
     },
   },

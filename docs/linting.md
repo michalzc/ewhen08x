@@ -24,9 +24,9 @@ Every lint script runs with `--max-warnings 0`: a warning fails like an error.
 - Relative imports must include the file extension (`.js`, `.mjs`, `.css` or `.json`): browsers resolve relative
   module paths literally.
 - Style: 2-space indent, single quotes, semicolons, a final newline, no trailing spaces.
-- Globals: Node globals for `tools/` and root config files. Browser globals plus the Foundry globals the system uses
-  for `src/`. When code starts using another Foundry global, add it to the list in `eslint.config.js` rather than
-  suppressing `no-undef`.
+- Globals: Node globals for `tools/` and root config files. Browser globals plus the Foundry globals the system and
+  browser suites use for `src/` and `tests/foundry/`. When code starts using another Foundry global, add it to the list
+  in `eslint.config.js` rather than suppressing `no-undef`.
 
 ## Template rules
 

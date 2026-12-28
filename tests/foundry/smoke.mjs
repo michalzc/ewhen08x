@@ -1,9 +1,8 @@
 // Read-only browser smoke suite for `start-dev test` in the ewhen-dev world.
 // It only reads globalThis.game and globalThis.CONFIG: no documents, settings or windows are written.
 import { SYSTEM_ID } from '../../src/module/systemId.js';
+import { DEV_WORLD_ID, FOUNDRY_GENERATION, sessionState } from './session.mjs';
 
-const DEV_WORLD_ID = 'ewhen-dev';
-const FOUNDRY_GENERATION = 14;
 const OLD_SETTINGS_KEY = 'ewhen.allSettings';
 const SETTINGS_KEY = `${SYSTEM_ID}.allSettings`;
 
@@ -72,19 +71,16 @@ export default async function smoke({ check, note }) {
   const game = globalThis.game;
   const config = globalThis.CONFIG;
 
-  const ready = game?.ready === true;
+  const session = sessionState(game);
+  const { ready, generation, world, system, isGM } = session;
   check('ready', ready, game ? `game.ready is ${String(game.ready)}` : 'game is missing');
-  const generation = game?.release?.generation;
   check(
     `Foundry generation ${FOUNDRY_GENERATION}`,
     generation === FOUNDRY_GENERATION,
     `Foundry generation is ${generation ?? 'missing'}, expected ${FOUNDRY_GENERATION}`
   );
-  const world = game?.world?.id;
   check(`world ${DEV_WORLD_ID}`, world === DEV_WORLD_ID, `world is ${world ?? 'missing'}, expected ${DEV_WORLD_ID}`);
-  const system = game?.system?.id;
   check(`system ${SYSTEM_ID}`, system === SYSTEM_ID, `system is ${system ?? 'missing'}, expected ${SYSTEM_ID}`);
-  const isGM = game?.user?.isGM === true;
   check('GM user', isGM, game?.user ? `user ${game.user.name ?? '?'} is not a GM` : 'no user is joined');
 
   note('session', {

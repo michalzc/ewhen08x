@@ -1,21 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
-
-const SMOKE = fileURLToPath(new URL('../.claude/skills/run-foundry/smoke.js', import.meta.url));
-const SOURCE = await readFile(SMOKE, 'utf8');
+import interactive from '../tests/foundry/interactive.mjs';
 
 // A fake joined Foundry page: records every document, settings, listener and DOM touch.
-// Timers run at once and advance the fake clock, so the readiness wait needs no real 60 seconds.
 function sessionPage({ game = {} } = {}) {
-  let now = 0;
-  const calls = { settings: [], documents: [], listeners: [], dom: [] };
-  const originalError = () => {};
-  const recordDocumentWrite = (name) => (...args) => {
-    calls.documents.push([name, ...args]);
-  };
+  const calls = { settings: [], documents: [], listeners: [], dom: [], context: [] };
   const page = {
     game: {
       ready: true,
@@ -24,17 +13,22 @@ function sessionPage({ game = {} } = {}) {
       system: { id: 'ewhen-ng', version: '2.0.0' },
       user: { isGM: true },
       settings: {
-        get: (...args) => {
+        get(...args) {
           calls.settings.push(['get', ...args]);
           return {};
         },
-        set: (...args) => {
+        set(...args) {
           calls.settings.push(['set', ...args]);
         },
       },
       ...game,
     },
-    console: { error: originalError },
+    foundry: {
+      applications: { instances: new Map() },
+      utils: { deepClone: value => structuredClone(value) },
+    },
+    ui: { windows: {} },
+    console: { error: () => {} },
     window: {
       addEventListener: (type, listener) => calls.listeners.push(['add', type, listener]),
       removeEventListener: (type, listener) => calls.listeners.push(['remove', type, listener]),
@@ -49,113 +43,108 @@ function sessionPage({ game = {} } = {}) {
         return true;
       },
     }),
-    foundry: { utils: { deepClone: (value) => structuredClone(value) } },
-    Actor: { create: recordDocumentWrite('Actor.create') },
-    Item: { create: recordDocumentWrite('Item.create') },
-    Scene: { create: recordDocumentWrite('Scene.create') },
-    Combat: { create: recordDocumentWrite('Combat.create') },
-    ChatMessage: { deleteDocuments: recordDocumentWrite('ChatMessage.deleteDocuments') },
-    setTimeout: (fn, ms = 0) => {
-      now += ms;
-      fn();
-      return 0;
-    },
-    clearTimeout: () => {},
-    Date: { now: () => now },
+    Actor: { create: (...args) => calls.documents.push(['Actor.create', ...args]) },
+    Item: { create: (...args) => calls.documents.push(['Item.create', ...args]) },
+    Scene: { create: (...args) => calls.documents.push(['Scene.create', ...args]) },
+    Combat: { create: (...args) => calls.documents.push(['Combat.create', ...args]) },
+    ChatMessage: { deleteDocuments: (...args) => calls.documents.push(['ChatMessage.deleteDocuments', ...args]) },
   };
-  return { page, calls, originalError };
+  return { page, calls };
 }
 
-function loadSmoke(page) {
-  const smoke = vm.runInNewContext(SOURCE, page, { filename: 'smoke.js' });
-  assert.equal(typeof smoke, 'function');
-  return smoke;
+const GLOBALS = ['game', 'foundry', 'ui', 'console', 'window', 'document', 'Actor', 'Item', 'Scene', 'Combat', 'ChatMessage'];
+
+async function withPage(page, run) {
+  const saved = Object.fromEntries(GLOBALS.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  for (const key of GLOBALS) {
+    Object.defineProperty(globalThis, key, { value: page[key], configurable: true, writable: true });
+  }
+  try {
+    return await run();
+  } finally {
+    for (const [key, descriptor] of Object.entries(saved)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  }
 }
 
-function assertNoSideEffects({ page, calls, originalError }) {
-  assert.equal(page.console.error, originalError, 'console.error was replaced');
-  assert.deepEqual(calls.listeners, [], 'window listeners were touched');
+function makeContext(calls) {
+  const record = name => (...args) => {
+    calls.context.push([name, ...args]);
+  };
+  return {
+    check: record('check'),
+    defer: record('defer'),
+    skip: record('skip'),
+    note: record('note'),
+    section: (_name, run) => run(),
+    until: () => Promise.resolve(),
+  };
+}
+
+function assertNoSideEffects({ page, calls }) {
   assert.deepEqual(calls.settings, [], 'settings were read or written');
   assert.deepEqual(calls.documents, [], 'Foundry documents were written');
+  assert.deepEqual(calls.listeners, [], 'window listeners were touched');
   assert.deepEqual(calls.dom, [], 'the DOM was accessed');
+  assert.deepEqual(calls.context, [], 'the runner context was used');
+  assert.equal(typeof page.console.error, 'function');
 }
 
 const refusalCases = [
   {
-    name: 'refuses a world that is not ready without waiting 60 seconds or causing side effects',
+    name: 'refuses a world that is not ready without touching settings or fixtures',
     game: { ready: false },
-    assertResult(result) {
-      assert.equal(result.ready, false);
-      assert.match(result.refused, /not ready/i);
-      assert.match(result.refused, /false/);
-      assert.match(result.refused, /true/);
-    },
+    patterns: [/not ready/i, /false/, /true/],
   },
   {
     name: 'refuses another Foundry generation with actual and expected values',
     game: { release: { generation: 13 } },
-    assertResult(result) {
-      assert.match(result.refused, /generation/i);
-      assert.match(result.refused, /13/);
-      assert.match(result.refused, /14/);
-      assert.equal(result.actual, 13);
-      assert.equal(result.expected, 14);
-    },
+    patterns: [/generation/i, /13/, /14/],
   },
   {
     name: 'refuses another world with actual and expected values',
     game: { world: { id: 'other-world' } },
-    assertResult(result) {
-      assert.match(result.refused, /world/i);
-      assert.match(result.refused, /other-world/);
-      assert.match(result.refused, /ewhen-dev/);
-      assert.equal(result.actual, 'other-world');
-      assert.equal(result.expected, 'ewhen-dev');
-    },
+    patterns: [/world/i, /other-world/, /ewhen-dev/],
   },
   {
     name: 'refuses another system with actual and expected values',
     game: { system: { id: 'other-system' } },
-    assertResult(result) {
-      assert.match(result.refused, /system/i);
-      assert.match(result.refused, /other-system/);
-      assert.match(result.refused, /ewhen-ng/);
-      assert.equal(result.actual, 'other-system');
-      assert.equal(result.expected, 'ewhen-ng');
-    },
+    patterns: [/system/i, /other-system/, /ewhen-ng/],
   },
   {
-    name: 'refuses a non-GM client with actual and expected values',
+    name: 'refuses a non-GM client without touching settings or fixtures',
     game: { user: { isGM: false } },
-    assertResult(result) {
-      assert.match(result.refused, /gm/i);
-      assert.match(result.refused, /false/);
-      assert.match(result.refused, /true/);
-      assert.equal(result.actual, false);
-      assert.equal(result.expected, true);
-    },
+    patterns: [/gm/i, /false/, /true/],
   },
 ];
 
-for (const { name, game, assertResult } of refusalCases) {
+for (const { name, game, patterns } of refusalCases) {
   test(name, async () => {
     const fixture = sessionPage({ game });
-    const result = await loadSmoke(fixture.page)();
-    assertResult(result);
+    await withPage(fixture.page, async () => {
+      await assert.rejects(interactive(makeContext(fixture.calls)), error => {
+        for (const pattern of patterns) assert.match(error.message, pattern, name);
+        return true;
+      });
+    });
     assertNoSideEffects(fixture);
   });
 }
 
 test('the intended session passes the guard and reaches the first settings read', async () => {
   const sentinel = new Error('SMOKE_REACHED_SETTINGS');
-  const { page, calls } = sessionPage();
-  page.game.settings.get = (...args) => {
-    calls.settings.push(['get', ...args]);
+  const fixture = sessionPage();
+  fixture.page.game.settings.get = (...args) => {
+    fixture.calls.settings.push(['get', ...args]);
     throw sentinel;
   };
-  await assert.rejects(loadSmoke(page)(), (error) => {
-    assert.equal(error, sentinel);
-    return true;
+  await withPage(fixture.page, async () => {
+    await assert.rejects(interactive(makeContext(fixture.calls)), error => {
+      assert.equal(error, sentinel);
+      return true;
+    });
   });
-  assert.deepEqual(calls.settings, [['get', 'ewhen-ng', 'allSettings']]);
+  assert.deepEqual(fixture.calls.settings, [['get', 'ewhen-ng', 'allSettings']]);
 });

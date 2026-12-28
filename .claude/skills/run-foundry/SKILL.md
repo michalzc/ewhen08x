@@ -5,7 +5,7 @@ description: Check the system at runtime in the ewhen-dev world through the Chro
 
 # Run Foundry
 
-Unit tests (`npm test`) cover only `tools/`; behavior is checked in Foundry. `start-dev` (see CLAUDE.md) runs Foundry on port 33000 with the `ewhen-dev` world, and Chromium with DevTools on `127.0.0.1:9223`, which the `chrome-devtools` MCP attaches to. A **smoke run** is `smoke.js` evaluated in the joined page.
+Unit tests (`npm test`) cover only `tools/`; behavior is checked in Foundry. `start-dev` (see CLAUDE.md) runs Foundry on port 33000 with the `ewhen-dev` world, and Chromium with DevTools on `127.0.0.1:9223`, which the `chrome-devtools` MCP attaches to. In OpenCode, load those MCP tool signatures with `search({ namespace: 'chrome-devtools' })` before using `evaluate_script` or the other browser tools. A **smoke run** is the registered `interactive` suite, run with `start-dev test --suite=interactive` (or `start-dev test` to run both `smoke` and `interactive`).
 
 ## Steps
 
@@ -15,20 +15,20 @@ Unit tests (`npm test`) cover only `tools/`; behavior is checked in Foundry. `st
    - **Up but not started in this session:** it may be the user's. Attach and reload, and ask before restarting or stopping it.
    - **Load a change:** after code, style, template or translation edits run `start-dev reload`; after `system.json` or `template.json` edits, `start-dev restart-world`. Then `list_pages`.
 3. **Startup errors.** `navigate_page` with `type: reload`, then `list_console_messages` with `types: ["error"]`. The warnings for deprecated v12-era APIs (globals, App V1, `renderChatMessage`) are expected until #24; any other warning from the system is new.
-4. **Read-only smoke check.** `start-dev test --suite=smoke` runs the registered browser suite: it checks readiness, session identity and sheet registrations without changing documents, settings or windows, and its `settings` note reports whether stored `ewhen.allSettings` and `ewhen-ng.allSettings` records exist. Add `--verbose` to print check names and notes, or `--json` for a JSON report.
-5. **Smoke run.** `evaluate_script` with `sourcePath` set to this directory's `smoke.js`. It takes about a minute, creates only throwaway documents, and deletes them and restores the system settings when done.
+4. **Read-only smoke check.** `start-dev test --suite=smoke` runs the registered read-only browser suite: it checks readiness, session identity and sheet registrations without changing documents, settings or windows, and its `settings` note reports whether stored `ewhen.allSettings` and `ewhen-ng.allSettings` records exist. Add `--verbose` to print check names and notes, or `--json` for a JSON report.
+5. **Interactive smoke run.** `start-dev test --suite=interactive` (or `start-dev test` for both suites) runs the interactive suite. It takes about a minute, creates only throwaway documents, and deletes them, closes V1/V2 windows and restores the system settings when done. `allowedWorlds` limits every suite to `ewhen-dev`; any other session world is refused before suite code loads. Add `--verbose` or `--json` for details.
 6. **Change-specific checks.** Exercise what the change touched:
-   - Add it to `smoke.js` as a `try { … } catch (e) { await sectionFailed('<name>', e); }` block that records `checks`, so the next run keeps it. Keep a one-off probe in the scratchpad and run it the same way.
-   - Change only throwaway documents. Read a world setting before changing it, and restore it.
+   - Add it to `tests/foundry/interactive.mjs` as a `section('<name>', …)` that records checks and registers cleanup with `defer` right after creating a fixture, so the next run keeps it. Keep a one-off probe in the scratchpad and run it the same way.
+   - Change only throwaway documents. Read a world setting before changing it, and restore it (or let the suite's settings cleanup defer do it).
 7. **Report** in the PR: date, Foundry version, the smoke result, each change-specific check and what you observed, and anything not checked.
 
 ## Reading the result
 
-A healthy run has an empty `failed` and an empty `errors`. `known` lists failures that match an open issue (`#11`: rerolling a single PC's initiative); when that issue is fixed, turn its entry into a check.
+A healthy run has no failed checks, empty `errors` and empty `cleanup`. `skipped` lists known failures that match an open issue separately from unexpected regressions (`EW-3`/`#11`: rerolling a single PC's initiative); when that issue is fixed, its skipped entry becomes a passing check.
 
 ## Gotchas
 
-These cost a run each; `smoke.js` handles them, and a new check or probe has to as well:
+These cost a run each; `tests/foundry/interactive.mjs` handles them, and a new check or probe has to as well:
 
 - A sheet re-renders after every update and replaces its elements: query them again after each action, rather than looping over a list queried once.
 - The roll and resource dialogs are App V1 `Dialog`s, found in `ui.windows`; the settings menu is an ApplicationV2, found in `foundry.applications.instances`.

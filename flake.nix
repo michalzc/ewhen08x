@@ -36,8 +36,10 @@
           autoJoin = "Gamemaster";
           test = {
             suites.smoke = "tests/foundry/smoke.mjs";
-            default = [ "smoke" ];
+            suites.interactive = "tests/foundry/interactive.mjs";
+            default = [ "smoke" "interactive" ];
             settings = [ "${systemId}.allSettings" ];
+            allowedWorlds = [ "ewhen-dev" ];
           };
         };
       };
