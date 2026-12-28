@@ -5,7 +5,7 @@ description: Check the system at runtime in the ewhen-dev world through the Chro
 
 # Run Foundry
 
-Unit tests (`npm test`) cover only `tools/`; behavior is checked in Foundry. `start-dev` (see CLAUDE.md) runs Foundry on port 33000 with the `ewhen-dev` world, and Chromium with DevTools on `127.0.0.1:9223`, which the `chrome-devtools` MCP attaches to. A **smoke run** is the registered `interactive` suite, run with `start-dev test --suite=interactive` (or `start-dev test` to run both `smoke` and `interactive`).
+Unit tests (`npm test`) cover only `tools/`; behavior is checked in Foundry. `start-dev` (see CLAUDE.md) runs Foundry on port 33000 with the `ewhen-dev` world, and Chromium with DevTools on `127.0.0.1:9223`, which the `chrome-devtools` MCP attaches to. In OpenCode, load those MCP tool signatures with `search({ namespace: 'chrome-devtools' })` before using `evaluate_script` or the other browser tools. A **smoke run** is the registered `interactive` suite, run with `start-dev test --suite=interactive` (or `start-dev test` to run both `smoke` and `interactive`).
 
 ## Steps
 

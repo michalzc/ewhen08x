@@ -36,11 +36,11 @@ export default [
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['src/**/*.{js,mjs}'],
+    files: ['src/**/*.{js,mjs}', 'tests/foundry/**/*.mjs'],
     languageOptions: {
       globals: {
         ...globals.browser,
-        // Foundry globals used by the system; extend this list as APIs are adopted.
+        // Foundry globals used by the system and browser suites; extend this list as APIs are adopted.
         Hooks: 'readonly',
         foundry: 'readonly',
         game: 'readonly',
