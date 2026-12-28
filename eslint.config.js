@@ -73,6 +73,7 @@ export default [
       parserOptions: { templateEngineSyntax: htmlParser.TEMPLATE_ENGINE_SYNTAX.HANDLEBAR_EXTENDED },
     },
     rules: {
+      'handlebars/input-shows-named-field': 'error',
       'handlebars/valid-syntax': 'error',
       '@html-eslint/no-duplicate-attrs': 'error',
       '@html-eslint/no-duplicate-id': 'error',
